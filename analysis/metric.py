@@ -4,6 +4,7 @@ from pathlib import Path
 CACHE = Path(__file__).resolve().parent.parent / ".cache"
 DAY_FROM, DAY_TO = 8.0, 22.0      # hours that count as holiday
 TO_HOTEL, FROM_HOTEL = 2.0, 3.5   # landing to room, room to take-off
+BACK_FROM = 3   # returns that left between 0 and 3 h are mostly delayed evening flights, booked for the day before (1.4% Palma, 5.6% Antalya)
 
 
 def pairs(c, to_hotel=TO_HOTEL, from_hotel=FROM_HOTEL, day_from=DAY_FROM, day_to=DAY_TO, nights=7, same_airline=True):
@@ -13,17 +14,20 @@ def pairs(c, to_hotel=TO_HOTEL, from_hotel=FROM_HOTEL, day_from=DAY_FROM, day_to
     c.execute(f"""
       create or replace table pairs as
       with o as (select *, cast(dep_local as date) dd from '{CACHE}/flights.parquet' where leg='out'),
-           r as (select *, cast(dep_local as date) rd from '{CACHE}/flights.parquet' where leg='back'),
+           r as (select *, cast(dep_local as date) rd from '{CACHE}/flights.parquet' where leg='back' and hour(dep_local) >= {BACK_FROM}),
            p as (select o.dest, o.de, o.op, r.op op_back, o.dd, o.dep_local od, o.arr_local oa, r.dep_local rd_t, r.arr_local ra,
                    epoch(o.arr_local - cast(o.dd as timestamp))/3600 + {to_hotel} hotel_in,
                    epoch(r.dep_local - cast(r.rd as timestamp))/3600 - {from_hotel} hotel_out
                  from o join r on o.dest=r.dest and o.de=r.ades_de and r.rd = o.dd + {nights} {air})
-      select *, greatest(0, least({span}, {day_to}-hotel_in)) h_first, greatest(0, least({span}, hotel_out-{day_from})) h_last,
-             ({nights}-1) + (greatest(0, least({span}, {day_to}-hotel_in)) + greatest(0, least({span}, hotel_out-{day_from})))/{span} ud,
+      , h as (select *,
+             -- a hotel arrival after 8 the next morning, or a pick-up on the evening before, also costs time of the full day next to it
+             greatest(0, least({span}, {day_to}-hotel_in)) - greatest(0, hotel_in-24-{day_from}) h_first,
+             greatest(0, least({span}, hotel_out-{day_from})) - greatest(0, {day_to}-(hotel_out+24)) h_last from p)
+      select *, ({nights}-1) + (h_first + h_last)/{span} ud,
              case when hour(od) >= 3 and hour(od) < 12 then 'morgens' when hour(od) >= 12 and hour(od) < 17 then 'mittags' else 'abends' end slot_out,
              case when hour(rd_t) >= 3 and hour(rd_t) < 12 then 'morgens' when hour(rd_t) >= 12 and hour(rd_t) < 17 then 'mittags' else 'abends' end slot_back,
              (hotel_in >= 24 or hotel_out < 6) short_night
-      from p""".replace("r.ades_de", "r.de"))
+      from h""".replace("r.ades_de", "r.de"))
 
 
 if __name__ == "__main__":

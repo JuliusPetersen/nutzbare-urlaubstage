@@ -56,7 +56,7 @@ def main():
         c2 = duckdb.connect(); metric.pairs(c2, **kw); s = summary(c2)
         sens[name] = {d: {k: s[d][k] for k in ("med", "p10", "p90", "spread", "half")} for d in ("LEPA", "LTAI")}
     ai = json.loads((ROOT / "data/wishes_result.json").read_text())
-    meta = {"flights": c.sql(f"select count(*) from '{metric.CACHE}/flights.parquet' where dest in ({','.join(repr(k) for k in SHOW)})").fetchone()[0],
+    meta = {"flights": c.sql(f"select count(*) from '{metric.CACHE}/flights.parquet' where dest in ({','.join(repr(k) for k in SHOW)}) and (leg='out' or hour(dep_local) >= {metric.BACK_FROM})").fetchone()[0],
             "from": "2026-05-01", "to": "2026-09-30"}
     for d, r in base.items(): r["name"] = SHOW[d]
     (OUT / "summary.json").write_text(json.dumps(rnd({"meta": meta, "dest": base, "slots": slots, "combo": combo, "sens": sens,
@@ -65,7 +65,7 @@ def main():
         al, ap = [], {}
         for r in rows(c, f"""select leg, de, op, (cast(dep_local as date) - date '2026-05-01') dy,
                 hour(dep_local)*60+minute(dep_local) dm, cast(round(epoch(arr_local - cast(cast(dep_local as date) as timestamp))/60) as int) am
-                from '{metric.CACHE}/flights.parquet' where dest='{d}' order by de, dy, dm"""):
+                from '{metric.CACHE}/flights.parquet' where dest='{d}' and (leg='out' or hour(dep_local) >= {metric.BACK_FROM}) order by de, dy, dm"""):
             if r["de"] not in AIRPORTS or r["op"] not in AIRLINES: continue
             if r["op"] not in al: al.append(r["op"])
             ap.setdefault(r["de"], {"out": [], "back": []})["out" if r["leg"] == "out" else "back"].append([r["dy"], al.index(r["op"]), r["dm"], r["am"]])

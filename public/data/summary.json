@@ -1,25 +1,25 @@
 {
  "meta": {
-  "flights": 55309,
+  "flights": 54585,
   "from": "2026-05-01",
   "to": "2026-09-30"
  },
  "dest": {
   "LPFR": {
    "dest": "LPFR",
-   "n": 1318,
+   "n": 1317,
    "airports": 13,
    "p10": 6.354,
    "med": 6.698,
    "p90": 6.864,
    "le65": 0.152,
    "no_first": 0.113,
-   "no_last": 0.407,
-   "short_night": 0.28,
-   "choice_days": 107,
-   "spread": 0.386,
-   "half": 0.393,
-   "whole": 0.196,
+   "no_last": 0.406,
+   "short_night": 0.279,
+   "choice_days": 106,
+   "spread": 0.388,
+   "half": 0.396,
+   "whole": 0.198,
    "name": "Faro (Algarve)"
   },
   "LGRP": {
@@ -39,85 +39,85 @@
    "whole": 0.0,
    "name": "Rhodos"
   },
-  "LGKO": {
-   "dest": "LGKO",
-   "n": 1255,
-   "airports": 14,
-   "p10": 6.66,
-   "med": 6.72,
-   "p90": 6.805,
-   "le65": 0.042,
-   "no_first": 0.143,
-   "no_last": 0.408,
-   "short_night": 0.013,
-   "choice_days": 4,
-   "spread": 0.186,
-   "half": 0.25,
-   "whole": 0.0,
-   "name": "Kos"
-  },
   "LEIB": {
    "dest": "LEIB",
-   "n": 1518,
+   "n": 1516,
    "airports": 10,
    "p10": 6.383,
    "med": 6.706,
-   "p90": 7.048,
-   "le65": 0.116,
+   "p90": 7.05,
+   "le65": 0.115,
    "no_first": 0.069,
-   "no_last": 0.341,
-   "short_night": 0.084,
-   "choice_days": 193,
-   "spread": 0.931,
-   "half": 0.865,
-   "whole": 0.326,
+   "no_last": 0.34,
+   "short_night": 0.083,
+   "choice_days": 191,
+   "spread": 0.932,
+   "half": 0.874,
+   "whole": 0.33,
    "name": "Ibiza"
+  },
+  "LGKO": {
+   "dest": "LGKO",
+   "n": 1253,
+   "airports": 14,
+   "p10": 6.661,
+   "med": 6.72,
+   "p90": 6.805,
+   "le65": 0.041,
+   "no_first": 0.142,
+   "no_last": 0.407,
+   "short_night": 0.011,
+   "choice_days": 3,
+   "spread": 0.077,
+   "half": 0.333,
+   "whole": 0.0,
+   "name": "Kos"
   },
   "LTAI": {
    "dest": "LTAI",
-   "n": 19431,
+   "n": 18073,
    "airports": 21,
    "p10": 6.0,
-   "med": 6.596,
-   "p90": 7.727,
-   "le65": 0.444,
-   "no_first": 0.309,
-   "no_last": 0.394,
-   "short_night": 0.408,
-   "choice_days": 2206,
-   "spread": 0.56,
-   "half": 0.543,
-   "whole": 0.125,
+   "med": 6.535,
+   "p90": 7.736,
+   "le65": 0.474,
+   "no_first": 0.332,
+   "no_last": 0.348,
+   "short_night": 0.363,
+   "choice_days": 2154,
+   "spread": 0.404,
+   "half": 0.429,
+   "whole": 0.115,
    "name": "Antalya"
   },
   "LEPA": {
    "dest": "LEPA",
-   "n": 30630,
+   "n": 30202,
    "airports": 23,
-   "p10": 6.165,
-   "med": 6.718,
-   "p90": 7.306,
-   "le65": 0.307,
+   "p10": 6.17,
+   "med": 6.719,
+   "p90": 7.312,
+   "le65": 0.304,
    "no_first": 0.228,
-   "no_last": 0.326,
-   "short_night": 0.201,
-   "choice_days": 2996,
+   "no_last": 0.316,
+   "short_night": 0.19,
+   "choice_days": 2977,
    "spread": 0.896,
-   "half": 0.794,
-   "whole": 0.437,
+   "half": 0.793,
+   "whole": 0.438,
    "name": "Palma de Mallorca"
   }
  },
  "slots": [
   {
    "dest": "LEPA",
-   "r3": 0.804,
-   "r4": 0.85
+   "r3": 0.826,
+   "r4": 0.849
   },
   {
    "dest": "LTAI",
-   "r3": 0.725,
-   "r4": 0.944
+   "r3": 0.773,
+   "r4": 0.945
   }
  ],
  "combo": [
@@ -125,9 +125,9 @@
    "dest": "LEPA",
    "slot_out": "abends",
    "slot_back": "abends",
-   "n": 2885,
-   "p5": 6.403,
-   "med": 6.667,
+   "n": 2785,
+   "p5": 6.423,
+   "med": 6.672,
    "p95": 6.861
   },
   {
@@ -152,10 +152,10 @@
    "dest": "LEPA",
    "slot_out": "mittags",
    "slot_back": "abends",
-   "n": 4294,
-   "p5": 6.537,
-   "med": 6.778,
-   "p95": 7.172
+   "n": 4177,
+   "p5": 6.591,
+   "med": 6.786,
+   "p95": 7.175
   },
   {
    "dest": "LEPA",
@@ -179,10 +179,10 @@
    "dest": "LEPA",
    "slot_out": "morgens",
    "slot_back": "abends",
-   "n": 5257,
-   "p5": 6.932,
-   "med": 7.347,
-   "p95": 7.763
+   "n": 5046,
+   "p5": 6.989,
+   "med": 7.357,
+   "p95": 7.764
   },
   {
    "dest": "LEPA",
@@ -206,10 +206,10 @@
    "dest": "LTAI",
    "slot_out": "abends",
    "slot_back": "abends",
-   "n": 4735,
-   "p5": 6.443,
-   "med": 7.659,
-   "p95": 7.855
+   "n": 4032,
+   "p5": 6.432,
+   "med": 7.689,
+   "p95": 7.862
   },
   {
    "dest": "LTAI",
@@ -233,10 +233,10 @@
    "dest": "LTAI",
    "slot_out": "mittags",
    "slot_back": "abends",
-   "n": 772,
-   "p5": 6.25,
-   "med": 6.611,
-   "p95": 7.06
+   "n": 727,
+   "p5": 6.42,
+   "med": 6.639,
+   "p95": 7.063
   },
   {
    "dest": "LTAI",
@@ -260,10 +260,10 @@
    "dest": "LTAI",
    "slot_out": "morgens",
    "slot_back": "abends",
-   "n": 3142,
-   "p5": 6.805,
-   "med": 7.474,
-   "p95": 7.76
+   "n": 2532,
+   "p5": 6.955,
+   "med": 7.554,
+   "p95": 7.77
   },
   {
    "dest": "LTAI",
@@ -287,122 +287,122 @@
  "sens": {
   "Grundannahme": {
    "LEPA": {
-    "med": 6.718,
-    "p10": 6.165,
-    "p90": 7.306,
+    "med": 6.719,
+    "p10": 6.17,
+    "p90": 7.312,
     "spread": 0.896,
-    "half": 0.794
+    "half": 0.793
    },
    "LTAI": {
-    "med": 6.596,
+    "med": 6.535,
     "p10": 6.0,
-    "p90": 7.727,
-    "spread": 0.56,
-    "half": 0.543
+    "p90": 7.736,
+    "spread": 0.404,
+    "half": 0.429
    }
   },
   "kurzer Weg (1,5 h und 3 h)": {
    "LEPA": {
-    "med": 6.78,
-    "p10": 6.208,
-    "p90": 7.377,
-    "spread": 0.921,
-    "half": 0.802
+    "med": 6.781,
+    "p10": 6.215,
+    "p90": 7.384,
+    "spread": 0.922,
+    "half": 0.8
    },
    "LTAI": {
-    "med": 6.647,
-    "p10": 6.018,
-    "p90": 7.783,
-    "spread": 0.61,
-    "half": 0.569
+    "med": 6.583,
+    "p10": 6.0,
+    "p90": 7.788,
+    "spread": 0.441,
+    "half": 0.455
    }
   },
   "langer Weg (3 h und 4,5 h)": {
    "LEPA": {
-    "med": 6.599,
-    "p10": 6.08,
-    "p90": 7.165,
+    "med": 6.6,
+    "p10": 6.085,
+    "p90": 7.17,
     "spread": 0.825,
-    "half": 0.766
+    "half": 0.765
    },
    "LTAI": {
-    "med": 6.498,
+    "med": 6.448,
     "p10": 6.0,
-    "p90": 7.604,
-    "spread": 0.464,
-    "half": 0.473
+    "p90": 7.61,
+    "spread": 0.348,
+    "half": 0.357
    }
   },
   "Tag von 9 bis 20 Uhr": {
    "LEPA": {
-    "med": 6.699,
-    "p10": 6.042,
-    "p90": 7.388,
-    "spread": 0.991,
-    "half": 0.824
+    "med": 6.701,
+    "p10": 6.052,
+    "p90": 7.395,
+    "spread": 0.99,
+    "half": 0.823
    },
    "LTAI": {
-    "med": 6.555,
+    "med": 6.518,
     "p10": 6.0,
-    "p90": 7.872,
-    "spread": 0.525,
-    "half": 0.52
+    "p90": 7.881,
+    "spread": 0.372,
+    "half": 0.406
    }
   },
   "verschiedene Airlines erlaubt": {
    "LEPA": {
-    "med": 6.718,
-    "p10": 6.111,
-    "p90": 7.317,
-    "spread": 0.804,
-    "half": 0.833
+    "med": 6.72,
+    "p10": 6.117,
+    "p90": 7.321,
+    "spread": 0.802,
+    "half": 0.832
    },
    "LTAI": {
-    "med": 6.715,
+    "med": 6.62,
     "p10": 6.0,
-    "p90": 7.753,
-    "spread": 0.612,
-    "half": 0.556
+    "p90": 7.761,
+    "spread": 0.395,
+    "half": 0.39
    }
   }
  },
  "ai": {
   "rows": {
    "kein Filter": {
-    "precision": 0.471,
+    "precision": 0.475,
     "recall": 1.0,
-    "f1": 0.616,
-    "good": 7
+    "f1": 0.62,
+    "good": 8
    },
    "Abschnitte, bestmöglich": {
-    "precision": 0.783,
-    "recall": 0.819,
-    "f1": 0.79,
-    "good": 21
+    "precision": 0.805,
+    "recall": 0.824,
+    "f1": 0.806,
+    "good": 25
    },
    "haiku slots": {
-    "precision": 0.79,
-    "recall": 0.771,
-    "f1": 0.737,
-    "good": 16
+    "precision": 0.813,
+    "recall": 0.781,
+    "f1": 0.754,
+    "good": 19
    },
    "haiku hours": {
     "precision": 0.861,
-    "recall": 0.904,
+    "recall": 0.903,
     "f1": 0.862,
     "good": 28
    },
    "sonnet slots": {
-    "precision": 0.824,
-    "recall": 0.741,
-    "f1": 0.73,
-    "good": 14
+    "precision": 0.849,
+    "recall": 0.749,
+    "f1": 0.748,
+    "good": 19
    },
    "sonnet hours": {
-    "precision": 0.976,
-    "recall": 0.912,
-    "f1": 0.937,
-    "good": 36
+    "precision": 0.975,
+    "recall": 0.911,
+    "f1": 0.936,
+    "good": 35
    }
   },
   "wishes": 40,
