@@ -16,8 +16,8 @@ const dateOf = (d, opt = { weekday: "short", day: "numeric", month: "long" }) =>
 const EXAMPLE = {
   nights: 7,
   context: "Beispiel: Köln/Bonn nach Palma de Mallorca mit Eurowings, 11. bis 18. Juli 2026. Die Flugzeiten sind echt, die Preise lassen sich ändern.",
-  a: { dep: 800, land: 919, home: 915, price: 1115 },
-  b: { dep: 652, land: 772, home: 1360, price: 1195 },
+  a: { dep: 800, land: 919, home: 915, price: 1115, trip: "EDDK-LEPA-71" },
+  b: { dep: 652, land: 772, home: 1360, price: 1195, trip: "EDDK-LEPA-71" },
 };
 // Press release 26/2026 of the Munich court. The booking had no return time in the release, so both sides use the same one.
 const COURT = {
@@ -166,10 +166,11 @@ function list() {
       b.setAttribute("aria-label", `Flüge ab ${clock(p.dep)} und zurück ${clock(p.home)} als Angebot ${k.toUpperCase()} einsetzen`);
       b.addEventListener("click", () => {
         state.nights = 7;
-        state[k] = { ...state[k], dep: p.dep, land: p.land, home: p.home, price: state[k].price ?? EXAMPLE[k].price };
+        const trip = [$("#airport").value, $("#dest").value, day].join("-");
+        state[k] = { dep: p.dep, land: p.land, home: p.home, price: state[k].price ?? EXAMPLE[k].price, trip };
         const other = state[k === "a" ? "b" : "a"];
         for (const f of ["land", "home", "price"]) other[f] ??= EXAMPLE[k === "a" ? "b" : "a"][f];
-        state.context = `${k.toUpperCase()} kommt aus der Liste: ${a.name} nach ${current.name} mit ${current.airlines[p.airline]}, Hinflug am ${dateOf(day, { day: "numeric", month: "long" })} 2026. Preise bitte selbst eintragen.`;
+        state.context = `${k.toUpperCase()} kommt aus der Liste: ${a.name} nach ${current.name} mit ${current.airlines[p.airline]}, Hinflug am ${dateOf(day, { day: "numeric", month: "long" })} 2026. Preise bitte selbst eintragen.${other.trip === trip ? "" : ` ${k === "a" ? "B" : "A"} gehört noch zu einer anderen Reise.`}`;
         fill();
         $(".tool").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         $(`#${k}-price`).focus({ preventScroll: true });
