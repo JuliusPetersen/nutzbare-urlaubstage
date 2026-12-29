@@ -60,13 +60,16 @@ def main():
         select dest, 1-sum((ud-g)^2)/sum((ud-a)^2) r2 from m where dest in ('LEPA','LTAI') group by 1""")
     night = {r["dest"]: r for r in rows(c, """select dest, avg((hour(od)<3)::int) night_share, median(ud) filter (hour(od)<3) med_night, median(ud) filter (hour(od)>=17) med_evening
         from pairs where dest in ('LEPA','LTAI') group by 1""")}
+    for x in rows(c, """with t as (select dest, de, dd, arg_max(hour(od), ud) h from pairs where dest in ('LEPA','LTAI') group by all having count(*)>1)
+        select dest, avg((h<3)::int) night_first from t group by 1"""): night[x["dest"]]["night_first"] = x["night_first"]
     combo = rows(c, """select dest, slot_out, slot_back, count(*) n, quantile_cont(ud,.05) p5, median(ud) med, quantile_cont(ud,.95) p95
         from pairs where dest in ('LEPA','LTAI') group by all order by 1,2,3""")
     sens = {}
     for name, kw in {"Grundannahme": {}, "kurzer Weg (1,5 h und 3 h)": dict(to_hotel=1.5, from_hotel=3), "langer Weg (3 h und 4,5 h)": dict(to_hotel=3, from_hotel=4.5),
-                     "Tag von 9 bis 20 Uhr": dict(day_from=9, day_to=20), "verschiedene Airlines erlaubt": dict(same_airline=False)}.items():
+                     "Tag von 9 bis 20 Uhr": dict(day_from=9, day_to=20), "verschiedene Airlines erlaubt": dict(same_airline=False), "Zimmer erst ab 15 Uhr": dict(room_from=15), "übliche Zeiten je Rufzeichen und Wochentag": dict(typical=True)}.items():
         c2 = duckdb.connect(); metric.pairs(c2, **kw); s = summary(c2)
         sens[name] = {d: {k: s[d][k] for k in ("med", "p10", "p90", "spread", "half")} for d in ("LEPA", "LTAI")}
+        sens[name]["night"] = c2.execute("select median(ud) from pairs where dest='LTAI' and hour(od)<3").fetchone()[0]
     ai = json.loads((ROOT / "data/wishes_result.json").read_text())
     meta = {"flights": c.sql(f"select count(*) from '{metric.CACHE}/flights.parquet' where dest in ({','.join(repr(k) for k in SHOW)})").fetchone()[0],
             "from": "2026-05-01", "to": "2026-09-30"}

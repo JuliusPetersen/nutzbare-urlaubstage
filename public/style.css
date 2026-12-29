@@ -10,6 +10,7 @@ p { margin: 0 0 1rem; }
 a { color: var(--night); text-underline-offset: 0.15em; }
 section { margin-top: 3.75rem; }
 .lead { font-size: 1.1875rem; margin-bottom: 0; }
+.toplink { margin: 0.75rem 0 0; }
 .note, .ends, .al, .listinfo { color: var(--soft); font-size: 0.9375rem; }
 :focus-visible { outline: 3px solid var(--night); outline-offset: 2px; }
 
@@ -32,6 +33,7 @@ input, select, button { font: inherit; color: var(--ink); }
 input, select { display: block; width: 100%; min-height: 2.75rem; margin-top: 0.2rem; padding: 0.4rem 0.6rem; border: 1px solid #7a83a3; border-radius: 0.3rem; background: #fff; font-variant-numeric: tabular-nums; }
 input[aria-invalid="true"] { border: 2px solid var(--bad); }
 .err { display: block; color: var(--bad); font-size: 0.875rem; }
+.checks { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 .check { display: flex; gap: 0.5rem; align-items: center; min-height: 2.75rem; margin-top: 0.25rem; }
 .check input { width: 1.25rem; min-height: 1.25rem; margin: 0; flex: none; }
 .verdict { margin: 1.25rem 0; font-size: 1.1875rem; line-height: 1.45; max-width: 38em; min-height: 3.5rem; }

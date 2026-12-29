@@ -21,16 +21,16 @@ Gezählt wird die Zeit im Hotel zwischen 8 und 22 Uhr. Von der Landung bis zum H
 
 ## Befunde
 
-1. Beste und schlechteste Kombination eines Tages vom selben Flughafen liegen nach Mallorca im Median 1,2 Urlaubstage auseinander, nach Antalya 0,6 und nach Ibiza 0,5. Hin- und Rückflug sind dabei immer von derselben Airline. Nach Rhodos, Faro und Kos macht die Wahl an höchstens 35 Prozent der Tage einen halben Tag aus.
-2. Drei Flugzeit-Abschnitte erfüllen für Mallorca bis zu 33 von 38 Zeitwünschen, für Antalya nur 26. Claude Sonnet kommt mit Uhrzeiten am Hotel auf 36 und 33. Ein Regler für die Abflugzeiten käme bestenfalls auf 36 und 35.
+1. Beste und schlechteste Kombination eines Tages vom selben Flughafen liegen nach Mallorca im Median 1,2 Urlaubstage auseinander, nach Ibiza und Antalya 0,5. Hin- und Rückflug sind dabei immer von derselben Airline. Nach Rhodos, Faro und Kos macht die Wahl an höchstens 35 Prozent der Tage mit Auswahl einen halben Tag aus.
+2. Drei Flugzeit-Abschnitte erfüllen für Mallorca bis zu 33 von 38 Zeitwünschen, für Antalya nur 27. Claude Sonnet kommt mit Uhrzeiten am Hotel auf 36 und 33. Ein Regler für die Abflugzeiten käme bestenfalls auf 36 und 35.
 3. Der Grund für Antalya sind Nachtflüge. Nach einem Start zwischen 0 und 3 Uhr bleiben im Median 7,7 Tage, nach einem Start ab 17 Uhr 6,1.
-4. Vier andere Annahmen zu Transfer, Tageszeit und Airline ändern die Mediane um rund 0,1 Tage und den Abstand nach Mallorca auf 1,1 bis 1,3 Tage.
+4. Sechs andere Annahmen zu Transfer, Tageszeit, Airline, Zimmer und Verspätung ändern die Mediane um rund 0,1 Tage und den Abstand nach Mallorca auf 1,0 bis 1,3 Tage.
 
 ## Was sich beim Bauen geändert hat
 
-- Zuerst habe ich nur Kombinationen derselben Airline verglichen. Kos hatte so 3 Tage mit Auswahl. Kunden vergleichen aber alle Airlines, und dann sind es 279.
+- Zuerst habe ich nur Kombinationen derselben Airline verglichen. Kos hatte so 3 Tage mit Auswahl. Kunden vergleichen aber alle Airlines, und dann sind es 278.
 - Zuerst habe ich Mallorca und Antalya im KI-Test zusammen gewertet. Eine Suche hat aber ein Ziel. Getrennt zeigt sich, dass die Abschnitte für Mallorca fast reichen.
-- Rückflüge zwischen 0 und 3 Uhr habe ich erst gezählt wie alle anderen, dann weggelassen. Jetzt entscheidet die Flugnummer. Startet sie sonst meist nach 20 Uhr, gehört der Flug zum Vortag.
+- Rückflüge zwischen 0 und 3 Uhr habe ich erst gezählt wie alle anderen, dann weggelassen. Jetzt zählen sie zum Vortag, weil es meist die späten Flüge vom Abend davor sind. Bei Hinflügen zwischen 0 und 3 Uhr entscheidet das Rufzeichen, denn nach Antalya sind sie regulär.
 
 ## Grenzen
 
@@ -38,9 +38,10 @@ Gezählt wird die Zeit im Hotel zwischen 8 und 22 Uhr. Von der Landung bis zum H
 - Die Daten zeigen geflogene Zeiten, keinen Flugplan.
 - Im August 2024 enthielten die Daten auf 18 verglichenen Strecken 51 bis 96 Prozent der offiziell gezählten Abflüge.
 - Wünsche und Regeln hat Claude geschrieben. Die Regeln standen vor dem Test fest (Commit c12b8ca), kommen aber von derselben Seite wie die Uhrzeitfelder. Jedes Modell hat alle 40 Wünsche einmal übersetzt.
-- Als getroffen gilt ein Wunsch ab einem F1-Wert von 0,8. Bei 0,7 steht es für Antalya 34 zu 38, bei 0,9 steht es 6 zu 30.
+- Als getroffen gilt ein Wunsch ab einem F1-Wert von 0,8. Bei 0,7 steht es für Antalya 34 zu 37, bei 0,9 steht es 11 zu 30.
 - Die Suchmaske nennt nur, wann ein Abschnitt beginnt. Abends ist hier bis 3 Uhr gerechnet, das ist für die Abschnitte die günstigere Lesart.
-- Die Zahl sagt nichts über Schlaf. Die Liste zeigt kurze Nächte deshalb gesondert an.
+- Die Zahl sagt nichts über Schlaf. Nach Antalya liegt an 37 Prozent der Tage mit Auswahl ein Start zwischen 0 und 3 Uhr vorn. Die Liste zeigt kurze Nächte deshalb gesondert an.
+- Nicht jedes Flugpaar gibt es für jedes Hotel. Für ein einzelnes Hotel dürfte der Abstand oft kleiner sein.
 
 ## Selbst ausführen
 

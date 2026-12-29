@@ -59,9 +59,13 @@ function buildOffers() {
       input.addEventListener("input", () => read(k, f, input));
       row.append(el("label", { htmlFor: id }, label, input, el("span", { className: "err", id: `${id}-e` })));
     }
-    const next = el("input", { id: `${k}-next`, type: "checkbox" });
-    next.addEventListener("change", () => { const s = state[k]; if (s.land !== null) { s.land = (s.land % 1440) + (next.checked ? 1440 : 0); s.dep = null; own(); } });
-    card.append(row, el("label", { className: "check", htmlFor: `${k}-next` }, next, "Landung erst am Tag nach dem Abflug"));
+    const checks = el("div", { className: "checks" });
+    for (const [f, label] of [["land", "Landung erst nach Mitternacht"], ["home", "Rückflug erst nach Mitternacht"]]) {
+      const c = el("input", { id: `${k}-${f}-next`, type: "checkbox" });
+      c.addEventListener("change", () => { const s = state[k]; s.fixed = { ...s.fixed, [f]: true }; if (s[f] !== null) s[f] = (s[f] % 1440) + (c.checked ? 1440 : 0); own(k); });
+      checks.append(el("label", { className: "check", htmlFor: `${k}-${f}-next` }, c, label));
+    }
+    card.append(row, checks);
     box.append(card);
   }
 }
@@ -72,15 +76,18 @@ function read(k, f, input) {
   input.setAttribute("aria-invalid", bad);
   $(`#${k}-${f}-e`).textContent = bad ? (f === "price" ? "Betrag in Euro, zum Beispiel 1.115" : "Uhrzeit, zum Beispiel 14:30") : "";
   state[k][f] = bad ? null : v;
-  if (f === "land") {
-    state[k].dep = null; // a typed landing no longer belongs to a known flight
-    if (!bad) { $(`#${k}-next`).checked = nextDay(v); if (nextDay(v)) state[k].land = v + 1440; }
+  if (f === "price") return draw();
+  if (!bad) {
+    const c = $(`#${k}-${f}-next`);
+    if (!state[k].fixed?.[f]) c.checked = nextDay(v, f); // the reader's own tick stays
+    if (c.checked) state[k][f] = v + 1440;
   }
-  f === "price" ? draw() : own();
+  own(k);
 }
 
 // Typed times are no longer the loaded flights, so the line above the offers must not say so.
-function own() {
+function own(k) {
+  if (k) { state[k].dep = null; state[k].trip = null; }
   state.context = "Eigene Angaben. Zurück zum Beispiel geht es unten.";
   $("#context").textContent = state.context;
   draw();
@@ -99,7 +106,7 @@ function fill() {
     i.value = f === "price" ? v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) : clock(v);
     i.removeAttribute("aria-invalid");
     $(`#${k}-${f}-e`).textContent = "";
-    if (f === "land") $(`#${k}-next`).checked = v >= 1440;
+    if (f !== "price") $(`#${k}-${f}-next`).checked = v >= 1440;
   }
   $("#context").textContent = state.context;
   draw();
@@ -134,6 +141,8 @@ function verdict({ a, b }, n) {
     ? [el("strong", {}, `${L} ist das bessere Angebot.`), ` ${more} Der Aufpreis liegt aber bei ${euro(c.extra)}.`]
     : [el("strong", {}, `${H} ist das bessere Angebot.`), ` ${more} Der Aufpreis liegt bei ${euro(c.extra)}.`];
 }
+
+const plus = (m) => (m >= 1440 ? " (+1)" : ""); // the clock time belongs to the next calendar day
 
 // List of all pairs of one day
 const cache = {};
@@ -191,7 +200,7 @@ function list() {
         state[k] = { dep: p.dep, land: p.land, home: p.home, price: state[k].price ?? EXAMPLE[k].price, trip };
         const other = state[k === "a" ? "b" : "a"];
         for (const f of ["land", "home", "price"]) other[f] ??= EXAMPLE[k === "a" ? "b" : "a"][f];
-        state.context = `${k.toUpperCase()} kommt aus der Liste: ${a.name} nach ${current.name} mit ${current.airlines[p.airline]}, Hinflug am ${dateOf(day, { day: "numeric", month: "long" })} 2026. Preise bitte selbst eintragen.${other.trip === trip ? "" : ` ${k === "a" ? "B" : "A"} gehört noch zu einer anderen Reise.`}`;
+        state.context = `${k.toUpperCase()} kommt aus der Liste: ${a.name} nach ${current.name} mit ${current.airlines[p.airline]}, Hinflug am ${dateOf(day, { day: "numeric", month: "long" })} 2026. Preise bitte selbst eintragen.${other.trip === trip ? "" : ` ${k === "a" ? "B" : "A"} ${other.trip ? "gehört noch zu einer anderen Reise" : "enthält eigene Angaben"}.`}`;
         fill();
         $(".tool").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         $(`#${k}-price`).focus({ preventScroll: true });
@@ -199,7 +208,7 @@ function list() {
       return b;
     };
     const row = el("li", {},
-      el("span", { className: "times" }, el("span", {}, `hin ${clock(p.dep)} bis ${clock(p.land)}`), el("span", {}, `zurück ${clock(p.home)}`), el("span", { className: "al" }, current.airlines[p.airline] + (shortNight(p.dep, p) ? ", kurze Nacht" : ""))),
+      el("span", { className: "times" }, el("span", {}, `hin ${clock(p.dep)} bis ${clock(p.land)}${plus(p.land)}`), el("span", {}, `zurück ${clock(p.home)}${plus(p.home)}`), el("span", { className: "al" }, current.airlines[p.airline] + (shortNight(p.dep, p) ? ", kurze Nacht" : ""))),
       strip(p, 7, true), el("span", { className: "num" }, de(p.days)), el("span", { className: "use" }, use("a"), use("b")));
     return !showAll && hit.length > 8 && i === 4 ? [el("li", { className: "gap" }, `${hit.length - 8} weitere dazwischen`), row] : [row];
   }));
@@ -210,16 +219,16 @@ const ORDER = ["LEPA", "LEIB", "LTAI", "LPFR", "LGRP", "LGKO"];
 function ranges(sum) {
   const x = (v) => ((v - 6) / 2) * 100;
   const box = $("#ranges");
-  box.append(el("div", { className: "rrow head", "aria-hidden": "true" }, el("span"), el("span", { className: "axis" }, ...[6, 6.5, 7, 7.5, 8].map((t) => { const s = el("span", {}, de(t, t % 1 ? 1 : 0)); s.style.left = `${x(t)}%`; return s; })), el("span", {}, "mindestens ein halber Tag Unterschied")));
+  box.append(el("p", { className: "note" }, "Skala: nutzbare Tage von 8. Rechts steht, an wie vielen Anreisetagen mindestens ein halber Tag Unterschied möglich ist."), el("div", { className: "rrow head", "aria-hidden": "true" }, el("span"), el("span", { className: "axis" }, ...[6, 6.5, 7, 7.5, 8].map((t) => { const s = el("span", {}, de(t, t % 1 ? 1 : 0)); s.style.left = `${x(t)}%`; return s; })), el("span")));
   for (const d of ORDER) {
     const v = sum.dest[d];
     const bar = el("span", { className: "band" }), dot = el("span", { className: "dot" });
     bar.style.left = `${x(v.p10)}%`; bar.style.width = `${x(v.p90) - x(v.p10)}%`; dot.style.left = `${x(v.med)}%`;
     const track = el("span", { className: "track", role: "img", "aria-label": `Median ${de(v.med)} Tage, acht von zehn Reisen zwischen ${de(v.p10)} und ${de(v.p90)}` }, bar, dot);
     track.title = `Median ${de(v.med, 2)} Tage, 8 von 10 Reisen zwischen ${de(v.p10)} und ${de(v.p90)}`;
-    box.append(el("div", { className: "rrow" }, el("span", { className: "rn" }, v.name), track, el("span", { className: "share" }, `an ${Math.round(v.half * 100)} % der Reisetage`)));
+    box.append(el("div", { className: "rrow" }, el("span", { className: "rn" }, v.name), track, el("span", { className: "share" }, `an ${Math.round(v.half * 100)} % der Anreisetage`)));
   }
-  box.append(el("p", { className: "note" }, "Der Punkt ist der Median, der Balken enthält acht von zehn Reisen. Rechts zählen alle Anreisetage, an denen es vom selben Flughafen mehrere Kombinationen für sieben Nächte gab."));
+  box.append(el("p", { className: "note" }, "Der Punkt ist der Median, der Balken enthält acht von zehn Reisen. Rechts zählen nur Anreisetage mit Auswahl, also mit mehreren Kombinationen für sieben Nächte vom selben Flughafen."));
   table($("#rangetable"), ["Ziel", "Flugpaare", "Median", "Durchschnitt", "acht von zehn zwischen", "Anreisetage mit Auswahl", "Abstand beste zu schlechteste, Median", "mindestens halber Tag"],
     ORDER.map((d) => { const v = sum.dest[d]; return [v.name, v.n.toLocaleString("de-DE"), de(v.med), de(v.mean), `${de(v.p10)} und ${de(v.p90)}`, v.choice_days.toLocaleString("de-DE"), de(v.spread), `${Math.round(v.half * 100)} %`]; }));
 }
@@ -227,7 +236,7 @@ const table = (t, head, rows) => t.append(el("thead", {}, el("tr", {}, ...head.m
 
 const AI = [["kein Filter", "Alle Flüge zeigen"], ["Abschnitte, bestmöglich", "Drei Abschnitte, bestmöglich eingestellt"], ["Regler, bestmöglich", "Regler für die Abflugzeiten, bestmöglich eingestellt"],
   ["sonnet slots", "Drei Abschnitte, Claude Sonnet"], ["haiku slots", "Drei Abschnitte, Claude Haiku"], ["sonnet hours", "Uhrzeiten am Hotel, Claude Sonnet"], ["haiku hours", "Uhrzeiten am Hotel, Claude Haiku"]];
-const CHART = [["Abschnitte, bestmöglich", "s"], ["sonnet slots", "s"], ["sonnet hours", "h"]];
+const CHART = [["Abschnitte, bestmöglich", "s"], ["sonnet slots", "s"], ["Regler, bestmöglich", "h"], ["sonnet hours", "h"]];
 function ai(sum) {
   const n = sum.ai.with_wish, label = Object.fromEntries(AI);
   for (const [d, name] of [["LEPA", "Mallorca"], ["LTAI", "Antalya"]]) {
@@ -247,14 +256,15 @@ function ai(sum) {
 function money() {
   const v = ["m-n", "m-price", "m-com", "m-up"].map((id) => { const x = parsePrice($(`#${id}`).value), bad = x === null || (id !== "m-n" && id !== "m-price" && x > 100); $(`#${id}`).setAttribute("aria-invalid", bad); return bad ? null : x; });
   $("#m-out").replaceChildren(...(v.includes(null) ? ["Bitte in jedes Feld eine Zahl über null eintragen, Prozente bis 100."]
-    : ["Das wären rund ", el("strong", {}, `${de(v[0] * v[3] / 100, 0)} Buchungen`), " und ", el("strong", {}, euro(v[0] * v[3] / 100 * v[1] * v[2] / 100)), " Provision mehr im Jahr."]));
+    : ["Das wären rund ", el("strong", {}, `${de(v[0] * v[3] / 100, 0)} ${Math.round(v[0] * v[3] / 100) === 1 ? "Buchung" : "Buchungen"}`), " und ", el("strong", {}, euro(v[0] * v[3] / 100 * v[1] * v[2] / 100)), " Provision mehr im Jahr."]));
 }
 
 function facts(sum) {
   const c1 = usable(COURT.a.land, 900, 12), c2 = usable(COURT.b.land, 900, 12);
   const { LEPA, LTAI } = sum.dest, P = sum.ai.by_dest.LEPA, A = sum.ai.by_dest.LTAI;
   const f = { pmi_spread: de(LEPA.spread), pmi_two: de(LEPA.random_two), ayt_spread: de(LTAI.spread), ai_n: sum.ai.with_wish,
-    pmi_slots: P["Abschnitte, bestmöglich"].good80, ayt_slots: A["Abschnitte, bestmöglich"].good80, ayt_hours: A["sonnet hours"].good80,
+    pmi_slots: P["Abschnitte, bestmöglich"].good80, ayt_slots: A["Abschnitte, bestmöglich"].good80, ayt_hours: A["sonnet hours"].good80, ayt_slider: A["Regler, bestmöglich"].good80,
+    night_first: Math.round(sum.night.LTAI.night_first * 100), room_spread: de(sum.sens["Zimmer erst ab 15 Uhr"].LEPA.spread), room_night: de(sum.sens["Zimmer erst ab 15 Uhr"].night),
     night_share: Math.round(sum.night.LTAI.night_share * 100), night_med: de(sum.night.LTAI.med_night), eve_med: de(sum.night.LTAI.med_evening),
     ayt_med: de(LTAI.med), ayt_long: de(sum.sens["langer Weg (3 h und 4,5 h)"].LTAI.med), court_loss: de(c2.days - c1.days), flights: sum.meta.flights.toLocaleString("de-DE") };
   for (const n of document.querySelectorAll("[data-fact]")) if (f[n.dataset.fact] !== undefined) n.textContent = f[n.dataset.fact];
