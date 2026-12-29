@@ -1,0 +1,44 @@
+[
+ {
+  "from": "EDDF",
+  "to": "LEPA",
+  "official": 348,
+  "in_data": 254,
+  "share": 0.73
+ },
+ {
+  "from": "EDDL",
+  "to": "LEPA",
+  "official": 534,
+  "in_data": 361,
+  "share": 0.68
+ },
+ {
+  "from": "EDDM",
+  "to": "LEPA",
+  "official": 327,
+  "in_data": 220,
+  "share": 0.67
+ },
+ {
+  "from": "EDDF",
+  "to": "LTAI",
+  "official": 241,
+  "in_data": 122,
+  "share": 0.51
+ },
+ {
+  "from": "EDDL",
+  "to": "LTAI",
+  "official": 406,
+  "in_data": 270,
+  "share": 0.67
+ },
+ {
+  "from": "EDDM",
+  "to": "LTAI",
+  "official": 264,
+  "in_data": 187,
+  "share": 0.71
+ }
+]

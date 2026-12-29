@@ -47,6 +47,8 @@ test("page flights reproduce the Python numbers", () => {
 test("numbers written into the page match the data", () => {
   const f = { ayt_med: de(sum.dest.LTAI.med), pmi_spread: de(sum.dest.LEPA.spread), ai_n: sum.ai.with_wish, ai_best: sum.ai.rows["Abschnitte, bestmöglich"].good,
     ai_sh: sum.ai.rows["sonnet hours"].good, ayt_long: de(sum.sens["langer Weg (3 h und 4,5 h)"].LTAI.med), court_loss: "0,6", flights: sum.meta.flights.toLocaleString("de-DE") };
+  const cov = JSON.parse(text("data/coverage_2024-08.json")).map((r) => Math.round(r.share * 100));
+  f.cov = `${Math.min(...cov)} bis ${Math.max(...cov)}`;
   for (const [k, v] of Object.entries(f)) for (const m of html.matchAll(new RegExp(`data-fact="${k}">([^<]+)<`, "g"))) assert.equal(m[1], String(v), k);
   assert.ok(html.includes(`content="Eine Woche Antalya hat acht Reisetage. Nutzbar sind im Mittel ${f.ayt_med}."`));
 });
