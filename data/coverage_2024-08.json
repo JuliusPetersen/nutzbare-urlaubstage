@@ -22,6 +22,27 @@
  },
  {
   "from": "EDDF",
+  "to": "LEIB",
+  "official": 56,
+  "in_data": 38,
+  "share": 0.68
+ },
+ {
+  "from": "EDDL",
+  "to": "LEIB",
+  "official": 81,
+  "in_data": 54,
+  "share": 0.67
+ },
+ {
+  "from": "EDDM",
+  "to": "LEIB",
+  "official": 57,
+  "in_data": 34,
+  "share": 0.6
+ },
+ {
+  "from": "EDDF",
   "to": "LTAI",
   "official": 241,
   "in_data": 122,
@@ -40,5 +61,68 @@
   "official": 264,
   "in_data": 187,
   "share": 0.71
+ },
+ {
+  "from": "EDDF",
+  "to": "LPFR",
+  "official": 66,
+  "in_data": 61,
+  "share": 0.92
+ },
+ {
+  "from": "EDDL",
+  "to": "LPFR",
+  "official": 54,
+  "in_data": 48,
+  "share": 0.89
+ },
+ {
+  "from": "EDDM",
+  "to": "LPFR",
+  "official": 45,
+  "in_data": 43,
+  "share": 0.96
+ },
+ {
+  "from": "EDDF",
+  "to": "LGRP",
+  "official": 52,
+  "in_data": 33,
+  "share": 0.63
+ },
+ {
+  "from": "EDDL",
+  "to": "LGRP",
+  "official": 80,
+  "in_data": 70,
+  "share": 0.88
+ },
+ {
+  "from": "EDDM",
+  "to": "LGRP",
+  "official": 71,
+  "in_data": 65,
+  "share": 0.92
+ },
+ {
+  "from": "EDDF",
+  "to": "LGKO",
+  "official": 48,
+  "in_data": 30,
+  "share": 0.62
+ },
+ {
+  "from": "EDDL",
+  "to": "LGKO",
+  "official": 63,
+  "in_data": 56,
+  "share": 0.89
+ },
+ {
+  "from": "EDDM",
+  "to": "LGKO",
+  "official": 43,
+  "in_data": 40,
+  "share": 0.93
  }
 ]

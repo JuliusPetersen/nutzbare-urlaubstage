@@ -1,4 +1,4 @@
-import { usable, compare, pairsOf, slotOf, shortNight, parseTime, parsePrice, clock, de, RULES } from "./metric.js";
+import { usable, compare, pairsOf, slotOf, shortNight, parseTime, parsePrice, nextDay, clock, de, RULES } from "./metric.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const el = (tag, props = {}, ...kids) => {
@@ -59,7 +59,9 @@ function buildOffers() {
       input.addEventListener("input", () => read(k, f, input));
       row.append(el("label", { htmlFor: id }, label, input, el("span", { className: "err", id: `${id}-e` })));
     }
-    card.append(row);
+    const next = el("input", { id: `${k}-next`, type: "checkbox" });
+    next.addEventListener("change", () => { const s = state[k]; if (s.land !== null) { s.land = (s.land % 1440) + (next.checked ? 1440 : 0); s.dep = null; own(); } });
+    card.append(row, el("label", { className: "check", htmlFor: `${k}-next` }, next, "Landung erst am Tag nach dem Abflug"));
     box.append(card);
   }
 }
@@ -69,18 +71,35 @@ function read(k, f, input) {
   const bad = v === null;
   input.setAttribute("aria-invalid", bad);
   $(`#${k}-${f}-e`).textContent = bad ? (f === "price" ? "Betrag in Euro, zum Beispiel 1.115" : "Uhrzeit, zum Beispiel 14:30") : "";
-  if (f === "land") state[k].dep = null; // a typed landing no longer belongs to a known flight
   state[k][f] = bad ? null : v;
+  if (f === "land") {
+    state[k].dep = null; // a typed landing no longer belongs to a known flight
+    if (!bad) { $(`#${k}-next`).checked = nextDay(v); if (nextDay(v)) state[k].land = v + 1440; }
+  }
+  f === "price" ? draw() : own();
+}
+
+// Typed times are no longer the loaded flights, so the line above the offers must not say so.
+function own() {
+  state.context = "Eigene Angaben. Zurück zum Beispiel geht es unten.";
+  $("#context").textContent = state.context;
   draw();
+}
+
+function nightsError(bad) {
+  $("#nights").setAttribute("aria-invalid", bad);
+  $("#nights-e").textContent = bad ? "2 bis 21 Nächte" : "";
 }
 
 function fill() {
   $("#nights").value = state.nights;
+  nightsError(false);
   for (const k of ["a", "b"]) for (const [f] of FIELDS) {
     const i = $(`#${k}-${f}`), v = state[k][f];
     i.value = f === "price" ? v.toLocaleString("de-DE", { maximumFractionDigits: 2 }) : clock(v);
     i.removeAttribute("aria-invalid");
     $(`#${k}-${f}-e`).textContent = "";
+    if (f === "land") $(`#${k}-next`).checked = v >= 1440;
   }
   $("#context").textContent = state.context;
   draw();
@@ -97,7 +116,7 @@ function draw() {
     out[k] = { ...u, price: s.price };
     $(".big", card).replaceChildren(el("strong", {}, days(u.days)), ` von ${n + 1} nutzbar`);
     $(".stripbox", card).replaceChildren(strip(u, n));
-    $(".ends", card).textContent = `Im Hotel gegen ${clock(u.inHotel)} Uhr, Abfahrt gegen ${clock(u.outHotel)} Uhr${u.outHotel < 0 ? " am Vorabend" : ""}.${shortNight(s.dep, u) ? " Mit kurzer Nacht." : ""}`;
+    $(".ends", card).textContent = `Im Hotel gegen ${clock(u.inHotel)} Uhr${u.inHotel >= 1440 ? " am Folgetag" : ""}, Abfahrt gegen ${clock(u.outHotel)} Uhr${u.outHotel < 0 ? " am Vorabend" : ""}.${shortNight(s.dep, u) ? " Mit kurzer Nacht." : ""}`;
   }
   $("#verdict").replaceChildren(...verdict(out, n));
 }
@@ -110,6 +129,7 @@ function verdict({ a, b }, n) {
   if (Math.abs(c.gain) < 0.05) return [el("strong", {}, "Beide lassen gleich viel Urlaub übrig."), " Hier entscheidet der Preis."];
   const more = `${H} bringt ${days(c.gain)} mehr. Bei ${euro(c.perDay)} pro Reisetag ist das ${euro(c.worth)} wert.`;
   if (c.extra <= 0) return [el("strong", {}, `${H} ist das bessere Angebot.`), ` ${more} ${c.extra < 0 ? `Es ist sogar ${euro(-c.extra)} billiger.` : "Es kostet genauso viel."}`];
+  if (c.better === "gleich") return [el("strong", {}, "Beide Angebote sind gleich gut."), ` ${more} Genau so hoch ist der Aufpreis.`];
   return c.better === "A"
     ? [el("strong", {}, `${L} ist das bessere Angebot.`), ` ${more} Der Aufpreis liegt aber bei ${euro(c.extra)}.`]
     : [el("strong", {}, `${H} ist das bessere Angebot.`), ` ${more} Der Aufpreis liegt bei ${euro(c.extra)}.`];
@@ -118,7 +138,7 @@ function verdict({ a, b }, n) {
 // List of all pairs of one day
 const cache = {};
 const getDest = async (d) => (cache[d] ??= await fetch(`data/flights_${d}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
-let current = null, showAll = false;
+let current = null, showAll = false, wanted = "";
 
 async function initList(sum) {
   const dest = $("#dest");
@@ -126,13 +146,14 @@ async function initList(sum) {
   dest.addEventListener("change", () => setDest());
   $("#airport").addEventListener("change", () => setAirport());
   for (const s of ["#day", "#fOut", "#fBack"]) $(s).addEventListener("change", () => { showAll = false; list(); });
-  $("#more").addEventListener("click", () => { showAll = true; list(); });
+  $("#more").addEventListener("click", () => { showAll = true; list(); $("#list").focus(); });
   $("#filters").addEventListener("submit", (e) => e.preventDefault());
   await setDest("EDDK", 71);
 }
 async function setDest(airport, day) {
-  try { current = await getDest($("#dest").value); }
-  catch { $("#listinfo").textContent = "Die Flugdaten ließen sich nicht laden. Bitte die Seite neu laden."; $("#list").replaceChildren(); return; }
+  const d = wanted = $("#dest").value;
+  try { const got = await getDest(d); if (d !== wanted) return; current = got; } // a slower answer for an earlier choice is dropped
+  catch { delete cache[d]; if (d !== wanted) return; $("#listinfo").textContent = "Die Flugdaten ließen sich nicht laden. Bitte die Seite neu laden."; $("#list").replaceChildren(); return; }
   const keep = airport ?? $("#airport").value;
   $("#airport").replaceChildren(...Object.entries(current.airports).map(([k, v]) => el("option", { value: k }, v.name)));
   if (current.airports[keep]) $("#airport").value = keep;
@@ -194,33 +215,48 @@ function ranges(sum) {
     const v = sum.dest[d];
     const bar = el("span", { className: "band" }), dot = el("span", { className: "dot" });
     bar.style.left = `${x(v.p10)}%`; bar.style.width = `${x(v.p90) - x(v.p10)}%`; dot.style.left = `${x(v.med)}%`;
-    const track = el("span", { className: "track", role: "img", "aria-label": `Mittel ${de(v.med)} Tage, acht von zehn Reisen zwischen ${de(v.p10)} und ${de(v.p90)}` }, bar, dot);
-    track.title = `Mittel ${de(v.med, 2)} Tage, 8 von 10 Reisen zwischen ${de(v.p10)} und ${de(v.p90)}`;
-    box.append(el("div", { className: "rrow" }, el("span", { className: "rn" }, v.name), track, el("span", { className: "share" }, v.choice_days < 50 ? `nur ${v.choice_days} Fälle mit Auswahl` : `in ${Math.round(v.half * 100)} % der Fälle`)));
+    const track = el("span", { className: "track", role: "img", "aria-label": `Median ${de(v.med)} Tage, acht von zehn Reisen zwischen ${de(v.p10)} und ${de(v.p90)}` }, bar, dot);
+    track.title = `Median ${de(v.med, 2)} Tage, 8 von 10 Reisen zwischen ${de(v.p10)} und ${de(v.p90)}`;
+    box.append(el("div", { className: "rrow" }, el("span", { className: "rn" }, v.name), track, el("span", { className: "share" }, `an ${Math.round(v.half * 100)} % der Reisetage`)));
   }
-  box.append(el("p", { className: "note" }, "Der Punkt ist der mittlere Wert, der Balken enthält acht von zehn Reisen. Ein Fall ist ein Tag, an dem eine Airline vom selben Flughafen mehrere Kombinationen für sieben Nächte flog."));
-  table($("#rangetable"), ["Ziel", "Flugpaare", "Mittel", "acht von zehn zwischen", "Fälle mit Auswahl", "mittlerer Abstand", "mindestens halber Tag"],
-    ORDER.map((d) => { const v = sum.dest[d]; return [v.name, v.n.toLocaleString("de-DE"), de(v.med), `${de(v.p10)} und ${de(v.p90)}`, v.choice_days.toLocaleString("de-DE"), de(v.spread), `${Math.round(v.half * 100)} %`]; }));
+  box.append(el("p", { className: "note" }, "Der Punkt ist der Median, der Balken enthält acht von zehn Reisen. Rechts zählen alle Anreisetage, an denen es vom selben Flughafen mehrere Kombinationen für sieben Nächte gab."));
+  table($("#rangetable"), ["Ziel", "Flugpaare", "Median", "Durchschnitt", "acht von zehn zwischen", "Anreisetage mit Auswahl", "Abstand beste zu schlechteste, Median", "mindestens halber Tag"],
+    ORDER.map((d) => { const v = sum.dest[d]; return [v.name, v.n.toLocaleString("de-DE"), de(v.med), de(v.mean), `${de(v.p10)} und ${de(v.p90)}`, v.choice_days.toLocaleString("de-DE"), de(v.spread), `${Math.round(v.half * 100)} %`]; }));
 }
 const table = (t, head, rows) => t.append(el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { scope: "col" }, h)))), el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map((c, i) => (i ? el("td", {}, c) : el("th", { scope: "row" }, c)))))));
 
-const AI = [["Abschnitte, bestmöglich", "Drei Abschnitte, bestmöglich eingestellt", "s"], ["sonnet slots", "Drei Abschnitte, Claude Sonnet", "s"], ["haiku slots", "Drei Abschnitte, Claude Haiku", "s"], ["haiku hours", "Uhrzeiten am Hotel, Claude Haiku", "h"], ["sonnet hours", "Uhrzeiten am Hotel, Claude Sonnet", "h"]];
+const AI = [["kein Filter", "Alle Flüge zeigen"], ["Abschnitte, bestmöglich", "Drei Abschnitte, bestmöglich eingestellt"], ["Regler, bestmöglich", "Regler für die Abflugzeiten, bestmöglich eingestellt"],
+  ["sonnet slots", "Drei Abschnitte, Claude Sonnet"], ["haiku slots", "Drei Abschnitte, Claude Haiku"], ["sonnet hours", "Uhrzeiten am Hotel, Claude Sonnet"], ["haiku hours", "Uhrzeiten am Hotel, Claude Haiku"]];
+const CHART = [["Abschnitte, bestmöglich", "s"], ["sonnet slots", "s"], ["sonnet hours", "h"]];
 function ai(sum) {
-  const n = sum.ai.with_wish;
-  for (const [k, label, c] of AI) {
-    const bar = el("span", { className: `bar ${c}` });
-    bar.style.width = `${(sum.ai.rows[k].good / n) * 100}%`;
-    $("#aibars").append(el("div", { className: "brow" }, el("span", { className: "bl" }, label), el("span", { className: "bt" }, bar), el("span", { className: "bn" }, `${sum.ai.rows[k].good} von ${n}`)));
+  const n = sum.ai.with_wish, label = Object.fromEntries(AI);
+  for (const [d, name] of [["LEPA", "Mallorca"], ["LTAI", "Antalya"]]) {
+    const rows = sum.ai.by_dest[d];
+    $("#aibars").append(el("h3", {}, name), ...CHART.map(([k, c]) => {
+      const bar = el("span", { className: `bar ${c}` });
+      bar.style.width = `${(rows[k].good80 / n) * 100}%`;
+      return el("div", { className: "brow" }, el("span", { className: "bl" }, label[k]), el("span", { className: "bt" }, bar), el("span", { className: "bn" }, `${rows[k].good80} von ${n}`));
+    }));
   }
-  const pc = (v) => `${Math.round(v * 100)} %`;
-  table($("#aitable"), ["Übersetzung", "gezeigte Flüge, die passen", "passende Flüge, die gezeigt werden", "F1", "Wünsche getroffen"],
-    [["kein Filter", "Kein Filter"], ...AI].map(([k, l]) => { const r = sum.ai.rows[k]; return [l, pc(r.precision), pc(r.recall), de(r.f1, 2), `${r.good} von ${n}`]; }));
+  const both = (k, f) => ["LEPA", "LTAI"].map((d) => f(sum.ai.by_dest[d][k]));
+  table($("#aitable"), ["Übersetzung", "Mallorca, getroffen", "Antalya, getroffen", "Mallorca, F1", "Antalya, F1"],
+    AI.map(([k, l]) => [l, ...both(k, (r) => `${r.good80} von ${n}`), ...both(k, (r) => de(r.f1, 2))]));
+}
+
+// What more bookings are worth, with the reader's own numbers
+function money() {
+  const v = ["m-n", "m-price", "m-com", "m-up"].map((id) => { const x = parsePrice($(`#${id}`).value), bad = x === null || (id !== "m-n" && id !== "m-price" && x > 100); $(`#${id}`).setAttribute("aria-invalid", bad); return bad ? null : x; });
+  $("#m-out").replaceChildren(...(v.includes(null) ? ["Bitte in jedes Feld eine Zahl über null eintragen, Prozente bis 100."]
+    : ["Das wären rund ", el("strong", {}, `${de(v[0] * v[3] / 100, 0)} Buchungen`), " und ", el("strong", {}, euro(v[0] * v[3] / 100 * v[1] * v[2] / 100)), " Provision mehr im Jahr."]));
 }
 
 function facts(sum) {
   const c1 = usable(COURT.a.land, 900, 12), c2 = usable(COURT.b.land, 900, 12);
-  const f = { ayt_med: de(sum.dest.LTAI.med), pmi_spread: de(sum.dest.LEPA.spread), ai_n: sum.ai.with_wish, ai_best: sum.ai.rows["Abschnitte, bestmöglich"].good,
-    ai_sh: sum.ai.rows["sonnet hours"].good, ayt_long: de(sum.sens["langer Weg (3 h und 4,5 h)"].LTAI.med), court_loss: de(c2.days - c1.days), flights: sum.meta.flights.toLocaleString("de-DE") };
+  const { LEPA, LTAI } = sum.dest, P = sum.ai.by_dest.LEPA, A = sum.ai.by_dest.LTAI;
+  const f = { pmi_spread: de(LEPA.spread), pmi_two: de(LEPA.random_two), ayt_spread: de(LTAI.spread), ai_n: sum.ai.with_wish,
+    pmi_slots: P["Abschnitte, bestmöglich"].good80, ayt_slots: A["Abschnitte, bestmöglich"].good80, ayt_hours: A["sonnet hours"].good80,
+    night_share: Math.round(sum.night.LTAI.night_share * 100), night_med: de(sum.night.LTAI.med_night), eve_med: de(sum.night.LTAI.med_evening),
+    ayt_med: de(LTAI.med), ayt_long: de(sum.sens["langer Weg (3 h und 4,5 h)"].LTAI.med), court_loss: de(c2.days - c1.days), flights: sum.meta.flights.toLocaleString("de-DE") };
   for (const n of document.querySelectorAll("[data-fact]")) if (f[n.dataset.fact] !== undefined) n.textContent = f[n.dataset.fact];
 }
 
@@ -228,7 +264,9 @@ buildOffers();
 load(EXAMPLE);
 $("#court").addEventListener("click", () => load(COURT));
 $("#reset").addEventListener("click", () => load(EXAMPLE));
-$("#nights").addEventListener("input", (e) => { const v = Math.round(+e.target.value); state.nights = v >= 2 && v <= 21 ? v : null; e.target.setAttribute("aria-invalid", !state.nights); draw(); });
+$("#nights").addEventListener("input", (e) => { const v = Math.round(+e.target.value); state.nights = v >= 2 && v <= 21 ? v : null; nightsError(!state.nights); own(); });
+for (const id of ["m-n", "m-price", "m-com", "m-up"]) $(`#${id}`).addEventListener("input", money);
+money();
 for (const s of ["#toHotel", "#fromHotel"]) $(s).addEventListener("change", () => { draw(); if (current) list(); });
 fetch("data/summary.json").then((r) => r.json()).then((sum) => { facts(sum); ranges(sum); ai(sum); return initList(sum); })
   .catch(() => { $("#listinfo").textContent = "Die Daten ließen sich nicht laden. Bitte die Seite neu laden."; });

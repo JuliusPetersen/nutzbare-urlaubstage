@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Nutzbare Urlaubstage im Pauschalreisevergleich</title>
 <meta name="description" content="Wie viel Urlaub zwischen Hinflug und Rückflug übrig bleibt, gerechnet mit echten Flügen vom Sommer 2026.">
-<meta property="og:title" content="Eine Woche Antalya hat acht Reisetage. Nutzbar sind im Mittel 6,5.">
+<meta property="og:title" content="Gleicher Tag, gleicher Flughafen, 1,2 Urlaubstage Unterschied">
 <meta property="og:description" content="Ein Vergleich für Pauschalreisen, der Flugzeiten gegen den Preis hält. Gerechnet mit echten Flügen vom Sommer 2026.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/og.png">
+<meta property="og:image" content="https://nutzbare-urlaubstage.bot-pulse.workers.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23d5d9e6'/><rect x='12' width='20' height='32' fill='%23ffc42e'/></svg>">
@@ -17,8 +17,8 @@
 <body>
 <main>
 <header class="top">
-  <h1>Eine Woche Antalya hat acht Reisetage. Nutzbar sind im Mittel <span data-fact="ayt_med">6,5</span>.</h1>
-  <p class="lead">Zwei Angebote für dasselbe Hotel können am selben Tag starten und trotzdem mehr als einen Urlaubstag auseinanderliegen. Der Unterschied steckt in den Flugzeiten. Hier wird daraus eine Zahl, die man gegen den Preis halten kann.</p>
+  <h1>Gleicher Tag, gleicher Flughafen, <span data-fact="pmi_spread">1,2</span> Urlaubstage Unterschied</h1>
+  <p class="lead">So weit liegen für eine Woche Mallorca die beste und die schlechteste Flugkombination eines Tages im Median auseinander. Die Zahl der Nächte ist gleich, der Unterschied steckt in den Flugzeiten. Hier wird daraus eine Größe, die man gegen den Preis halten kann.</p>
 </header>
 
 <section class="tool" aria-labelledby="t-tool">
@@ -27,13 +27,13 @@
   <div class="offers" id="offers"></div>
   <p class="verdict" id="verdict" role="status" aria-live="polite"></p>
   <div class="toolfoot">
-    <label>Nächte <input id="nights" type="number" min="2" max="21" value="7" inputmode="numeric"></label>
+    <label>Nächte <input id="nights" type="number" min="2" max="21" value="7" inputmode="numeric" aria-describedby="nights-e"><span class="err" id="nights-e"></span></label>
     <label>Landung bis Hotel <select id="toHotel"><option value="60">1 Stunde</option><option value="90">1,5 Stunden</option><option value="120" selected>2 Stunden</option><option value="150">2,5 Stunden</option><option value="180">3 Stunden</option></select></label>
     <label>Hotel bis Rückflug <select id="fromHotel"><option value="150">2,5 Stunden</option><option value="180">3 Stunden</option><option value="210" selected>3,5 Stunden</option><option value="240">4 Stunden</option><option value="270">4,5 Stunden</option></select></label>
     <button type="button" id="court">Gerichtsfall Antalya laden</button>
     <button type="button" id="reset">Zurück zum Beispiel</button>
   </div>
-  <p class="note">Gezählt wird die Zeit im Hotel zwischen 8 und 22 Uhr. Ein Reisetag kostet den Preis pro Person geteilt durch alle Reisetage, so hat das Amtsgericht München 2026 gerechnet. Das Preisniveau im Beispiel ist der Durchschnitt für eine Woche Mallorca im Sommer 2026 laut HolidayCheck, der Aufpreis für B ist frei gewählt.</p>
+  <p class="note">Gezählt wird die Zeit im Hotel zwischen 8 und 22 Uhr. Ein Reisetag kostet den Preis pro Person geteilt durch alle Reisetage, so hat das Amtsgericht München 2026 gerechnet. Das ist ein Durchschnitt und keine gemessene Zahlungsbereitschaft. Das Preisniveau im Beispiel ist der Durchschnitt für eine Woche Mallorca im Sommer 2026 laut HolidayCheck, der Aufpreis für B ist frei gewählt.</p>
 </section>
 
 <section aria-labelledby="t-list">
@@ -47,52 +47,65 @@
     <label>Rückflug <select id="fBack"><option value="">egal</option><option>morgens</option><option>mittags</option><option>abends</option></select></label>
   </form>
   <p id="listinfo" class="listinfo" role="status" aria-live="polite"></p>
-  <ol id="list" class="list"></ol>
+  <ol id="list" class="list" tabindex="-1" aria-label="Flugkombinationen"></ol>
   <button type="button" id="more" hidden>Alle Kombinationen zeigen</button>
 </section>
 
 <section aria-labelledby="t-where">
-  <h2 id="t-where">Auf Mallorca, Ibiza und in Antalya lohnt der Vergleich, auf Kos nicht</h2>
-  <p>Wer am selben Tag vom selben Flughafen mit derselben Airline nach Mallorca fliegt, bekommt je nach Kombination im Mittel <span data-fact="pmi_spread">0,9</span> Tage mehr oder weniger. Auf Kos und Rhodos gibt es an einem Tag kaum Auswahl, und die Reisen liegen dicht beieinander. Dort würde eine neue Angabe nur Platz kosten.</p>
+  <h2 id="t-where">Für Mallorca, Antalya und Ibiza lohnt der Vergleich am meisten</h2>
+  <p>Dort macht die Wahl der Flüge an mehr als der Hälfte der Anreisetage mindestens einen halben Urlaubstag aus. Nach Rhodos, Faro und Kos gilt das an höchstens 35 Prozent der Tage, dort würde ich nicht anfangen. Die 1,2 Tage für Mallorca sind der Abstand zwischen bester und schlechtester Kombination. Zwei zufällig gewählte liegen im Schnitt <span data-fact="pmi_two">0,5</span> Tage auseinander.</p>
   <div class="ranges" id="ranges"></div>
   <details><summary>Zahlen als Tabelle</summary><div class="scroll"><table id="rangetable"></table></div></details>
 </section>
 
 <section aria-labelledby="t-ai">
-  <h2 id="t-ai">Der KI-Suche fehlt nicht das Verständnis, sondern das passende Feld</h2>
-  <p>CHECK24 bietet für Reisen schon eine KI-Suche an. In der Suchmaske sind für Flüge drei Abschnitte hinterlegt, morgens ab 3 Uhr, mittags ab 12 Uhr und abends ab 17 Uhr. Ich habe geprüft, ob das reicht, wenn jemand schreibt: „Lieber zahl ich fünfzig Euro mehr, als dass der Urlaub schon am letzten Morgen um drei vorbei ist.“</p>
-  <p>Dafür gab es 40 solche Sätze. Zwei Sprachmodelle haben sie übersetzt, einmal in die drei Abschnitte und einmal in Uhrzeiten am Hotel. Gezählt habe ich, bei wie vielen der <span data-fact="ai_n">38</span> Sätze mit Zeitwunsch die richtigen Flüge übrig bleiben.</p>
+  <h2 id="t-ai">Für Mallorca reichen drei Flugzeit-Abschnitte fast, für Antalya nicht</h2>
+  <p>CHECK24 bietet für Reisen schon eine KI-Suche an. In der Suchmaske sind für Flüge drei Abschnitte hinterlegt, morgens ab 3 Uhr, mittags ab 12 Uhr und abends ab 17 Uhr. Ich habe geprüft, ob sich Wünsche zur Flugzeit damit erfüllen lassen. Die KI-Suche selbst habe ich nicht getestet.</p>
+  <p>Dafür gab es 40 erfundene Sätze wie diesen: „Lieber zahl ich fünfzig Euro mehr, als dass der Urlaub schon am letzten Morgen um drei vorbei ist.“ Claude Sonnet und Claude Haiku haben sie übersetzt, einmal in die drei Abschnitte und einmal in Uhrzeiten am Hotel. Gezählt habe ich, bei wie vielen der <span data-fact="ai_n">38</span> Sätze mit Zeitwunsch die richtigen Flüge übrig bleiben.</p>
   <div class="bars" id="aibars"></div>
-  <p>Selbst die bestmögliche Einstellung der drei Abschnitte trifft nur <span data-fact="ai_best">25</span> von <span data-fact="ai_n">38</span> Wünschen. Mit Uhrzeiten am Hotel schafft das größere Modell <span data-fact="ai_sh">35</span>. Ein besseres Modell hilft also erst, wenn die Suche ein Feld dafür hat.</p>
+  <p>Der Grund liegt in der Nacht. Nach Antalya beginnen <span data-fact="night_share">23</span> Prozent der Kombinationen mit einem Start zwischen 0 und 3 Uhr, und davon bleiben im Median <span data-fact="night_med">7,7</span> nutzbare Tage. Nach einem Start ab 17 Uhr sind es <span data-fact="eve_med">6,1</span>. Läuft der letzte Abschnitt bis 3 Uhr, heißt beides abends. Mit Uhrzeiten lassen sich die beiden trennen. Dafür genügt schon ein Regler für die Abflugzeiten.</p>
   <details><summary>So wurde getestet</summary>
-    <p>Die Sätze hat ein Sprachmodell aus Rollen wie Schichtarbeiter oder Großeltern geschrieben, es sind keine Kundenanfragen. Was jeder Satz in Stunden bedeutet, habe ich von Claude vorab festlegen lassen, bevor ein Modell die Aufgabe sah. Die Regeln liegen offen im Projekt. Sie sind in Uhrzeiten formuliert, das hilft den Uhrzeiten ein Stück. Für die bestmögliche Einstellung der Abschnitte gilt das nicht, sie ist die Obergrenze des Filters.</p>
-    <p>Als getroffen gilt ein Satz, wenn der F1-Wert mindestens 0,8 erreicht. Er verbindet zwei Fragen: Wie viele der gezeigten Flüge passen, und wie viele der passenden werden gezeigt? Ein freier Regler mit Uhrzeiten würde die Lücke großteils schließen. Ob es ihn in der Ergebnisliste gibt, habe ich nicht geprüft, weil CHECK24 automatische Zugriffe auf diese Seiten ausschließt.</p>
+    <p>Die Sätze hat Claude aus Rollen wie Schichtarbeiter oder Großeltern geschrieben, es sind keine Kundenanfragen. Auch was jeder Satz in Stunden bedeutet, hat Claude festgelegt. Erst danach bekamen die beiden Testmodelle die Sätze. Die Regeln liegen offen im Projekt. Sie sind in Uhrzeiten formuliert, das hilft den Uhrzeiten ein Stück.</p>
+    <p>Als getroffen gilt ein Satz, wenn der F1-Wert mindestens 0,8 erreicht. Er verbindet zwei Fragen: Wie viele der gezeigten Flüge passen, und wie viele der passenden werden gezeigt? Die Grenze habe ich gesetzt, und sie verändert den Abstand. Für Antalya kommen die Abschnitte bei 0,7 auf 34 und Sonnet mit Uhrzeiten auf 38 Treffer, bei 0,9 sind es 6 und 30.</p>
+    <p>Ob es in der Ergebnisliste schon einen Regler für Uhrzeiten gibt, habe ich nicht geprüft, weil CHECK24 automatische Zugriffe auf diese Seiten ausschließt.</p>
     <div class="scroll"><table id="aitable"></table></div>
   </details>
 </section>
 
 <section class="decision" aria-labelledby="t-dec">
-  <h2 id="t-dec">Was ich der Geschäftsführung vorschlagen würde</h2>
-  <p>Die nutzbaren Tage im Angebotsvergleich testen, zuerst für Mallorca, Ibiza und Antalya. Der Wettbewerb läuft gerade über Cashback, und das kostet mit jeder Buchung Geld. Eine bessere Vergleichsgröße kostet vor allem einmal Entwicklung.</p>
+  <h2 id="t-dec">Mein Vorschlag: erst zwei Wochen eigene Daten, dann ein Test</h2>
+  <p>Der Wettbewerb läuft gerade über Cashback, und das kostet mit jeder Buchung Geld. Eine bessere Vergleichsgröße kostet vor allem einmal Entwicklung. Was sie bringen müsste, lässt sich hier mit eigenen Zahlen durchspielen.</p>
+  <div class="money" role="group" aria-label="Was mehr Buchungen bringen">
+    <div class="grid">
+      <label>Buchungen im Jahr <input id="m-n" type="text" inputmode="decimal" autocomplete="off" value="100.000"></label>
+      <label>Euro je Buchung <input id="m-price" type="text" inputmode="decimal" autocomplete="off" value="2.230"></label>
+      <label>Provision in % <input id="m-com" type="text" inputmode="decimal" autocomplete="off" value="10"></label>
+      <label>Mehr Buchungen in % <input id="m-up" type="text" inputmode="decimal" autocomplete="off" value="1"></label>
+    </div>
+    <p id="m-out" role="status" aria-live="polite"></p>
+    <p class="note">Alle vier Werte sind Annahmen. Die Zahl der Buchungen ist eine runde Rechengröße und keine Schätzung für CHECK24. Reisebüros bekommen von Veranstaltern 7,5 bis 14 Prozent Provision, was ein Portal bekommt, ist nicht öffentlich.</p>
+  </div>
   <ol class="steps">
-    <li><strong>Erst die eigenen Daten, zwei Wochen.</strong> Wie oft buchen Kunden den schlechteren Flug, obwohl der bessere weniger Aufpreis kostet, als der Zeitgewinn wert ist? Unter 10 Prozent der Buchungen in den drei Zielen würde ich hier aufhören.</li>
-    <li><strong>Dann ein Test im Angebotsschritt.</strong> Die Hälfte der Besucher sieht „6,7 nutzbare Tage“ neben dem Preis und kann danach sortieren. Es zählt die Buchungsrate. Provision je Besucher und Stornoquote dürfen nicht sinken. Bei angenommenen 3 Prozent Buchungsrate braucht der Nachweis von 5 Prozent mehr Buchungen rund 208.000 Besucher je Gruppe.</li>
-    <li><strong>Danach das Feld für die KI-Suche.</strong> „Im Hotel bis“ und „Abfahrt ab“ ergänzen, damit der Assistent solche Wünsche überhaupt erfüllen kann.</li>
+    <li><strong>Erst die eigenen Daten, zwei Wochen.</strong> Verglichen werden Angebote für dasselbe Hotel, Zimmer, dieselbe Verpflegung und denselben Veranstalter. Welchen Aufpreis zahlen Kunden heute für bessere Flugzeiten? Wie oft buchen sie den schlechteren Flug, obwohl der bessere weniger Aufpreis kostet, als andere dafür zahlen? Und wie oft ändern sich Flugzeiten nach der Buchung? Dafür müssen die Angebote gespeichert sein, die der Kunde beim Buchen gesehen hat. Trifft die zweite Frage auf weniger als 10 Prozent der Buchungen zu, würde ich aufhören. Diese Grenze ist meine Setzung.</li>
+    <li><strong>Dann ein Test im Angebotsvergleich eines Hotels.</strong> Dort unterscheiden sich vor allem Flug und Preis. Die Hälfte der Besucher sieht „6,7 nutzbare Tage“ neben dem Preis. Zuerst zählt, ob mehr Besucher das Angebot mit mehr Urlaub wählen. Für einen Anstieg von 50 auf 52 Prozent genügen rund 9.800 Entscheidungen je Gruppe. Für die Buchungsrate braucht es viel mehr. Bei angenommenen 3 Prozent sind es rund 208.000 Besucher je Gruppe, um 5 Prozent mehr Buchungen nachzuweisen, und 1,3 Millionen für 2 Prozent mehr.</li>
+    <li><strong>Danach Hotelliste und KI-Suche.</strong> In der Hotelliste fällt die erste Auswahl nach Preis. Die KI-Suche bekommt die Felder „im Hotel bis“ und „Abfahrt ab“. Beide Uhrzeiten fallen bei der Rechnung ohnehin an.</li>
   </ol>
+  <p>Provision je Besucher darf im Test nicht sinken. Die Stornoquote zeigt sich erst Monate später und muss danach weiter beobachtet werden.</p>
   <p>Vor dem Start muss die Rechtsabteilung eine Frage klären. Flugzeiten sind laut den FAQ von CHECK24 unverbindlich. Eine Angabe wie „6,7 Tage“ darf nicht als Zusage verstanden werden.</p>
   <p><a class="button" href="entscheidungsvorlage.pdf">Entscheidungsvorlage als PDF, eine Seite</a></p>
 </section>
 
 <section aria-labelledby="t-lim">
-  <h2 id="t-lim">Was noch nicht geprüft ist</h2>
+  <h2 id="t-lim">Grenzen der Daten und der Rechnung</h2>
   <ul>
     <li><strong>Preise.</strong> Ich habe keine Angebotspreise. Ob bessere Flugzeiten heute schon mehr kosten, sieht nur CHECK24. Das ist deshalb Schritt eins.</li>
     <li><strong>Nachfrage.</strong> In einer Statista-Umfrage nennen 42 Prozent die Flugzeiten als wichtig bei der Wahl der Airline, der Preis kommt auf 52 Prozent. Ob Menschen danach eine Pauschalreise auswählen, ist meine Vermutung.</li>
-    <li><strong>Lücken in den Flugdaten.</strong> Die Daten kommen aus Funksignalen. Im August 2024 enthielten sie auf den verglichenen Strecken nach Mallorca und Antalya <span data-fact="cov">51 bis 73</span> Prozent der offiziell gezählten Flüge. Abendflüge von Eurowings sind darin eher zu häufig. Kreta, Hurghada und die Kanaren fehlen, weil dort zu wenig erfasst wird.</li>
-    <li><strong>Geflogene Zeiten.</strong> Die Daten zeigen, wann ein Flug wirklich ging, nicht den Flugplan. Verspätungen stecken also mit drin. Rückflüge zwischen 0 und 3 Uhr habe ich weggelassen, weil es meist verspätete Abendflüge vom Vortag sind.</li>
-    <li><strong>Schlaf.</strong> Ein Hinflug um 2:30 Uhr zählt als voller erster Urlaubstag. Wer müde ankommt, sieht das anders. Deshalb steht in der Liste ein Hinweis auf kurze Nächte.</li>
-    <li><strong>Annahmen.</strong> Zwei Stunden bis zum Hotel sind für Belek realistisch, für Alanya zu knapp. Mit drei Stunden sinkt das Mittel für Antalya auf <span data-fact="ayt_long">6,4</span> Tage.</li>
-    <li><strong>Gericht und Rechnung.</strong> Im Fall vom 18. Juli 2026 landete ein Flug um 20:45 statt um 11:55 Uhr. Der Veranstalter zahlte einen halben Tagespreis, das Gericht sprach einen ganzen zu. Meine Rechnung kommt auf <span data-fact="court_loss">0,6</span> Tage. Das Gericht lehnt eine starre Stundenrechnung ausdrücklich ab. Als Grundlage für Erstattungen taugt die Zahl also nicht. Das Urteil war bei der Veröffentlichung nicht rechtskräftig.</li>
+    <li><strong>Wert eines Tages.</strong> Flug und Transfer kosten gleich viel, egal wie lange der Tag am Ziel ist. Der Preis je Reisetag ist deshalb nur ein grober Maßstab. Schritt eins ersetzt ihn durch den Aufpreis, den Kunden wirklich zahlen.</li>
+    <li><strong>Lücken in den Flugdaten.</strong> Die Daten kommen aus Funksignalen. Im August 2024 enthielten sie auf 18 verglichenen Strecken zwischen <span data-fact="cov">51 und 96</span> Prozent der offiziell gezählten Flüge. Kreta, Hurghada und die Kanaren fehlen, weil dort zu wenig erfasst wird.</li>
+    <li><strong>Geflogene Zeiten.</strong> Die Daten zeigen, wann ein Flug wirklich ging, nicht den Flugplan. Verspätungen stecken also mit drin. Einen Start zwischen 0 und 3 Uhr zähle ich zum Vortag, wenn dieselbe Flugnummer sonst meist nach 20 Uhr abfliegt.</li>
+    <li><strong>Schlaf.</strong> Wer um 2:30 Uhr startet, hat einen vollen ersten Urlaubstag und eine kurze Nacht. Deshalb steht in der Liste ein Hinweis.</li>
+    <li><strong>Annahmen.</strong> Zwei Stunden bis zum Hotel sind für Belek realistisch, für Alanya zu knapp. Mit 3 Stunden für den Hinweg und 4,5 Stunden für den Rückweg sinkt der Median für Antalya von <span data-fact="ayt_med">6,6</span> auf <span data-fact="ayt_long">6,5</span> Tage.</li>
+    <li><strong>Gericht und Rechnung.</strong> Im Urteil vom 18. Juli 2026 ging es um eine Landung um 20:45 statt um 11:55 Uhr. Der Veranstalter hatte einen halben Tagespreis gezahlt, das Gericht sprach einen ganzen zu. Meine Rechnung kommt auf <span data-fact="court_loss">0,6</span> Tage. Das Gericht lehnt eine starre Stundenrechnung ausdrücklich ab. Als Grundlage für Erstattungen taugt die Zahl also nicht. Das Urteil war bei der Veröffentlichung nicht rechtskräftig.</li>
   </ul>
 </section>
 
@@ -104,10 +117,11 @@
 <section aria-labelledby="t-src">
   <h2 id="t-src">Quellen</h2>
   <ul class="sources">
-    <li>Flüge: <a href="https://www.opdi.aero/flight-list-data">OPDI Flight List v0.0.2</a>, EUROCONTROL Performance Review Commission mit OpenSky Network, Mai bis September 2026, <span data-fact="flights">54.585</span> Flüge zu den sechs gezeigten Zielen</li>
+    <li>Flüge: <a href="https://www.opdi.aero/flight-list-data">OPDI Flight List v0.0.2</a>, EUROCONTROL Performance Review Commission mit OpenSky Network, Mai bis September 2026, <span data-fact="flights">55.309</span> Hin- und Rückflüge zwischen Deutschland und den sechs gezeigten Zielen</li>
     <li>Urteil: <a href="https://www.justiz.bayern.de/gerichte-und-behoerden/amtsgerichte/muenchen/presse/2026/26.php">Amtsgericht München, 191 C 7747/26</a>, Pressemitteilung vom 27. Juli 2026, zur Rechtskraft <a href="https://www.beck-aktuell.de/heute-im-recht/rechtsprechung/ag-muenchen-191c774726-pauschalreise-flugaenderung-reisemangel-minderung-tagesreisepreis-2026-07-27">beck-aktuell</a></li>
     <li>Preisniveau: <a href="https://www.holidaycheck.ch/magazin/ratgeber/last-minute-sommerurlaub-2026-guenstiger">HolidayCheck, 26. Juni 2026</a>, eine Woche Mallorca für zwei Personen 2.230 Euro</li>
     <li>Suchmaske und Flugzeiten: <a href="https://urlaub.check24.de/">Startseite</a> und <a href="https://urlaub.check24.de/service/faq">FAQ von CHECK24 Reisen</a>, 29. Dezember 2026</li>
+    <li>Provision: <a href="https://reisebuerokooperation.de/provision-reisebuero/">Pro Tours, Dezember 2026</a>, mit Verweis auf touristik aktuell</li>
     <li>Cashback: <a href="https://www.touristik-aktuell.de/reisevertrieb/check24-cashback-pauschalreisen/">touristik aktuell</a></li>
     <li>Umfrage: <a href="https://de.statista.com/infografik/36844/anteil-der-befragten-denen-folgenden-kriterien-bei-der-wahl-einer-fluggesellschaft-wichtig-sind/">Statista Consumer Insights</a></li>
     <li>Offizielle Flugzahlen: <a href="https://ec.europa.eu/eurostat/databrowser/view/avia_par_de/default/table">Eurostat, avia_par_de</a></li>

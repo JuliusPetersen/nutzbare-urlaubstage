@@ -23,12 +23,15 @@ export function compare(a, b, nights) {
   const perDay = dayPrice(a.price, nights);
   const worth = gain * perDay;
   const extra = b.price - a.price;
-  return { gain, perDay, worth, extra, better: extra < worth ? "B" : extra > worth ? "A" : "gleich" };
+  // Whole euros decide, because that is what the page shows.
+  const diff = Math.round(extra) - Math.round(worth);
+  return { gain, perDay, worth, extra, better: diff < 0 ? "B" : diff > 0 ? "A" : "gleich" };
 }
 
 // The number says nothing about sleep, so short nights are flagged next to it.
 export const shortNight = (dep, u) => (dep !== null && dep >= 120 && dep < 360) || u.inHotel >= 1440 || u.outHotel < 360;
 
+// CHECK24's slots start at 3, 12 and 17 h; the last one is read as running until 3 h.
 export const slotOf = (m) => { const h = Math.floor((((m % 1440) + 1440) % 1440) / 60); return h >= 3 && h < 12 ? "morgens" : h >= 12 && h < 17 ? "mittags" : "abends"; };
 
 // Every pair of one day: same airline, `nights` later. flights: {out:[[day,airline,dep,arr]], back:[...]}
@@ -46,11 +49,13 @@ export function parseTime(s) {
   if (!m || +m[1] > 23 || +(m[2] || 0) > 59) return null;
   return +m[1] * 60 + +(m[2] || 0);
 }
+// A landing typed as 1:30 belongs to the day after take-off. Before 4 h that is the usual case, the reader can change it.
+export const nextDay = (m) => m < 240;
 export function parsePrice(s) {
   let t = String(s ?? "").replace(/[€\s]|eur(o)?/gi, "");
   if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, "").replace(",", "."); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
   const n = Number(t);
-  return t && Number.isFinite(n) && n > 0 && n < 100000 ? n : null;
+  return t && Number.isFinite(n) && n > 0 && n < 1e8 ? n : null;
 }
 export const clock = (m) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`; };
 export const de = (x, d = 1) => x.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });

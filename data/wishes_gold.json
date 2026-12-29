@@ -1,5 +1,5 @@
 {
- "note": "What each wish means in hours, written by hand before any model saw the wishes. od: take-off in Germany, hi: at the hotel, ho: leaving the hotel, rd: take-off for home, ra: landing in Germany, ud: usable days. Hours count from midnight of the travel day, so 25 is 1 a.m. the next day.",
+ "note": "What each wish means in hours, set by Claude before Claude Sonnet and Claude Haiku got the wishes to translate. od: take-off in Germany, hi: at the hotel, ho: leaving the hotel, rd: take-off for home, ra: landing in Germany, ud: usable days. Hours count from midnight of the travel day, so 25 is 1 a.m. the next day.",
  "rules": {
   "1": {"od": [8, 12]}, "2": {"ho": [13, null]}, "3": {"od": [12, null]}, "4": {"od": [10, null]}, "5": {},
   "6": {"hi": [null, 13]}, "7": {"rd": [17, null]}, "8": {"hi": [null, 18]}, "9": {"ud": [7, null]},

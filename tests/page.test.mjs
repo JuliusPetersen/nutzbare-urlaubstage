@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { usable, compare, pairsOf, parseTime, parsePrice, slotOf, shortNight, clock, de } from "../public/metric.js";
+import { usable, compare, pairsOf, parseTime, parsePrice, nextDay, slotOf, shortNight, clock, de } from "../public/metric.js";
 
 const root = new URL("../", import.meta.url);
 const text = (p) => readFileSync(new URL(p, root), "utf8");
@@ -37,25 +37,54 @@ test("page flights reproduce the Python numbers", () => {
     const f = JSON.parse(text(`public/data/flights_${d}.json`)); const all = [], spread = [];
     for (const a of Object.values(f.airports)) for (let day = 0; day < 146; day++) {
       const p = pairsOf(a, day, 7); all.push(...p.map((x) => x.days));
-      const by = Map.groupBy ? Map.groupBy(p, (x) => x.airline) : p.reduce((m, x) => m.set(x.airline, [...(m.get(x.airline) ?? []), x]), new Map());
-      for (const g of by.values()) if (g.length > 1) spread.push(g[0].days - g.at(-1).days);
+      if (p.length > 1) spread.push(p[0].days - p.at(-1).days);
     }
-    near(q(all, 0.5), sum.dest[d].med, tol); near(q(all, 0.1), sum.dest[d].p10, tol); near(q(spread, 0.5), sum.dest[d].spread, tol);
+    near(q(all, 0.5), sum.dest[d].med, tol); near(q(all, 0.1), sum.dest[d].p10, tol); near(q(spread, 0.5), sum.dest[d].spread, 0.03);
     assert.ok(Math.abs(all.length / sum.dest[d].n - 1) < 0.02, `${all.length} vs ${sum.dest[d].n}`);
   }
 });
+const read = (n) => Number(n.replace(/\./g, "").replace(",", "."));
+const P = sum.ai.by_dest.LEPA, A = sum.ai.by_dest.LTAI, N = sum.night.LTAI, D = sum.dest;
+const best = "Abschnitte, bestmöglich", slider = "Regler, bestmöglich";
 test("numbers written into the page match the data", () => {
-  const f = { ayt_med: de(sum.dest.LTAI.med), pmi_spread: de(sum.dest.LEPA.spread), ai_n: sum.ai.with_wish, ai_best: sum.ai.rows["Abschnitte, bestmöglich"].good,
-    ai_sh: sum.ai.rows["sonnet hours"].good, ayt_long: de(sum.sens["langer Weg (3 h und 4,5 h)"].LTAI.med), court_loss: "0,6", flights: sum.meta.flights.toLocaleString("de-DE") };
   const cov = JSON.parse(text("data/coverage_2024-08.json")).map((r) => Math.round(r.share * 100));
-  f.cov = `${Math.min(...cov)} bis ${Math.max(...cov)}`;
-  for (const [k, v] of Object.entries(f)) for (const m of html.matchAll(new RegExp(`data-fact="${k}">([^<]+)<`, "g"))) assert.equal(m[1], String(v), k);
-  assert.ok(html.includes(`content="Eine Woche Antalya hat acht Reisetage. Nutzbar sind im Mittel ${f.ayt_med}."`));
+  const f = { pmi_spread: de(D.LEPA.spread), pmi_two: de(D.LEPA.random_two), ayt_med: de(D.LTAI.med), ayt_long: de(sum.sens["langer Weg (3 h und 4,5 h)"].LTAI.med),
+    ai_n: sum.ai.with_wish, night_share: Math.round(N.night_share * 100), night_med: de(N.med_night), eve_med: de(N.med_evening), court_loss: "0,6",
+    flights: sum.meta.flights.toLocaleString("de-DE"), cov: `${Math.min(...cov)} und ${Math.max(...cov)}` };
+  const seen = [...html.matchAll(/data-fact="(\w+)">([^<]+)</g)];
+  assert.ok(seen.length >= 11);
+  for (const [, k, v] of seen) assert.equal(v, String(f[k]), k);
+  assert.ok(html.includes(`content="Gleicher Tag, gleicher Flughafen, ${f.pmi_spread} Urlaubstage Unterschied"`));
+  assert.ok(html.includes(`auf ${cov.length} verglichenen Strecken`));
 });
-test("sample size in the proposal", () => {
-  const p = 0.03, r = p * 1.05, n = ((1.96 + 0.8416) ** 2 * (p * (1 - p) + r * (1 - r))) / (r - p) ** 2;
-  assert.equal(Math.round(n / 1000), 208);
-  assert.ok(html.includes("208.000"));
+test("which destinations are recommended", () => {
+  for (const d of ["LEPA", "LTAI", "LEIB"]) assert.ok(D[d].half > 0.5, d);
+  for (const d of ["LGRP", "LPFR", "LGKO"]) assert.ok(D[d].half <= 0.35, d);
+});
+test("claims about the wishes, in page, proposal and README", () => {
+  assert.deepEqual([P[best].good80, A[best].good80, P["sonnet hours"].good80, A["sonnet hours"].good80, P[slider].good80, A[slider].good80], [33, 26, 36, 33, 36, 35]);
+  assert.deepEqual([A[best].good70, A["sonnet hours"].good70, A[best].good90, A["sonnet hours"].good90], [34, 38, 6, 30]);
+  const memo = text("docs/entscheidungsvorlage.html"), readme = text("README.md");
+  for (const t of [memo, readme]) for (const x of [de(D.LEPA.spread), de(D.LTAI.spread), de(D.LEIB.spread), de(N.med_night), de(N.med_evening)]) assert.ok(t.includes(x), x);
+  assert.ok(readme.includes(`dann sind es ${D.LGKO.choice_days}.`));
+  const s = Object.values(sum.sens).map((x) => x.LEPA.spread); assert.equal(`${de(Math.min(...s))} bis ${de(Math.max(...s))}`, "1,1 bis 1,3");
+});
+test("sample sizes and the money example", () => {
+  const n = (p, r) => ((1.96 + 0.8416) ** 2 * (p * (1 - p) + r * (1 - r))) / (r - p) ** 2;
+  assert.equal(Math.round(n(0.03, 0.0315) / 1000), 208); assert.equal(Math.round(n(0.03, 0.0306) / 1e5), 13); assert.equal(Math.round(n(0.5, 0.52) / 100), 98);
+  for (const x of ["208.000", "1,3 Millionen", "9.800"]) assert.ok(html.includes(x), x);
+  const memo = text("docs/entscheidungsvorlage.html");
+  assert.equal(Math.round(100000 * 0.01 * 2230 * 0.1), read("223.000")); assert.equal(Math.round(100000 * 0.05 * 160 * 0.1), read("80.000"));
+  assert.ok(memo.includes("223.000 Euro") && memo.includes("80.000 Euro"));
+});
+test("landing after midnight costs the first day", () => {
+  assert.equal(nextDay(90), true); assert.equal(nextDay(240), false);
+  const u = usable(90 + 1440, 915, 7);
+  near(u.first, 0, 1e-9); near(u.days, 6.27, 0.01);
+  near(usable(90 + 1440, 270, 7).days, 6 - 0, 0.001);
+});
+test("ties are called ties", () => {
+  assert.equal(compare({ days: 6.55, price: 1115 }, { days: 7.254, price: 1213 }, 7).better, "gleich");
 });
 test("messy input", () => {
   assert.equal(parseTime("14:30"), 870); assert.equal(parseTime(" 9 Uhr"), 540); assert.equal(parseTime("7.05"), 425);

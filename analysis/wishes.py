@@ -1,6 +1,6 @@
 """How well can a free-text search serve wishes about flight times?
 
-Every wish has a hand-written rule (data/wishes_gold.json). A translation is judged by the real flight
+Every wish has a rule in hours (data/wishes_gold.json), set by Claude before any test model saw the wishes. A translation is judged by the real flight
 pairs it lets through: precision (shown pairs that fit the wish) and recall (fitting pairs that are shown).
 Two translations are compared: today's three time slots per flight, and hours at the hotel.
 """
@@ -17,8 +17,7 @@ SLOTS = ("morgens", "mittags", "abends")
 def table():
     c = duckdb.connect(); metric.pairs(c)
     d = c.sql("""select dest, epoch(od - cast(dd as timestamp))/3600 od, hotel_in hi, hotel_out ho,
-        epoch(rd_t - cast(cast(rd_t as date) as timestamp))/3600 rd,
-        epoch(ra - cast(cast(rd_t as date) as timestamp))/3600 ra, ud, slot_out, slot_back
+        epoch(rd_t - cast(rd as timestamp))/3600 rd, epoch(ra - cast(rd as timestamp))/3600 ra, ud, slot_out, slot_back
         from pairs where dest in ('LTAI','LEPA') order by dest, od, rd, ra""").df()
     # both destinations count the same
     d["w"] = d.dest.map(1 / d.dest.value_counts())
@@ -59,31 +58,59 @@ def best_slots(d, fit):
     return max((score(d, by_slots(d, {"hin": a, "rueck": b}), fit) for a in subsets for b in subsets), key=lambda t: t[2])
 
 
+def best_sliders(d, fits):
+    """Best case for one slider per flight on the take-off time, in whole hours, either from or until."""
+    ends = [(0, h) for h in range(1, 29)] + [(h, 28) for h in range(1, 28)]
+    out, back = (np.array([(d[c].values >= lo) & (d[c].values <= hi) for lo, hi in ends], np.float64) for c in ("od", "rd"))
+    res = {}
+    with np.errstate(all="ignore"):   # numpy on macOS reports false warnings for this product
+        shown = out @ back.T
+        for k, f in fits.items():
+            both = (out * f) @ back.T
+            f1 = 2 * both / (shown + f.sum())
+            i, j = np.unravel_index(np.nanargmax(f1), f1.shape)
+            res[k] = score(d, (out[i] * back[j]).astype(bool), f)
+    return res
+
+
 def run():
-    d = table()
+    whole = table()
     gold = json.loads((ROOT / "data/wishes_gold.json").read_text())["rules"]
     real = [k for k, v in gold.items() if v]          # two wishes say that times do not matter
-    fits = {k: by_hours(d, gold[k]) for k in real}
-    out = {"pairs": len(d), "wishes": len(gold), "with_wish": len(real), "rows": {}, "per_wish": {}}
-    cols = {"kein Filter": lambda k: score(d, np.ones(len(d), bool), fits[k]),
-            "Abschnitte, bestmöglich": lambda k: best_slots(d, fits[k])}
+    out = {"wishes": len(gold), "with_wish": len(real), "by_dest": {}, "per_wish": {}}
+    answers = {}
     for model in ("haiku", "sonnet"):
-        for kind, fn in (("slots", lambda x: by_slots(d, x)), ("hours", lambda x: by_hours(d, flat_to_rule(x)))):
-            p = ROOT / f"data/ai/{model}_{kind}.json"
-            if p.exists():
-                ans = json.loads(p.read_text())
-                cols[f"{model} {kind}"] = lambda k, ans=ans, fn=fn: score(d, fn(ans.get(k, {})), fits[k])
-                out[f"egal_{model}_{kind}"] = [ans.get(k) for k, v in gold.items() if not v]
-    for name, fn in cols.items():
-        s = {k: fn(k) for k in real}; a = np.array(list(s.values()))
-        out["rows"][name] = {"precision": round(a[:, 0].mean(), 3), "recall": round(a[:, 1].mean(), 3),
-                             "f1": round(a[:, 2].mean(), 3), "good": int((a[:, 2] >= .8).sum())}
-        out["per_wish"][name] = {k: [round(float(x), 2) for x in v] for k, v in s.items()}
-    out["share_fitting"] = {k: round(float(d.w.values[f].sum() / d.w.sum()), 3) for k, f in fits.items()}
+        for kind in ("slots", "hours"):
+            answers[f"{model} {kind}"] = json.loads((ROOT / f"data/ai/{model}_{kind}.json").read_text())
+            out[f"egal_{model}_{kind}"] = [answers[f"{model} {kind}"].get(k) for k, v in gold.items() if not v]
+    # A search has one destination, so every wish is scored for Palma and Antalya on their own.
+    for dest in ("LEPA", "LTAI"):
+        d = whole[whole.dest == dest].reset_index(drop=True)
+        fits = {k: by_hours(d, gold[k]) for k in real}
+        cols = {"kein Filter": lambda k: score(d, np.ones(len(d), bool), fits[k]),
+                "Abschnitte, bestmöglich": lambda k: best_slots(d, fits[k])}
+        sliders = best_sliders(d, fits)
+        cols["Regler, bestmöglich"] = lambda k: sliders[k]
+        for name, ans in answers.items():
+            fn = by_slots if name.endswith("slots") else lambda d, x: by_hours(d, flat_to_rule(x))
+            cols[name] = lambda k, ans=ans, fn=fn: score(d, fn(d, ans.get(k, {})), fits[k])
+        out["by_dest"][dest] = {}
+        for name, fn in cols.items():
+            s = {k: fn(k) for k in real if fits[k].any()}; a = np.array(list(s.values()))
+            out["by_dest"][dest][name] = summary(a); out["per_wish"][f"{dest} {name}"] = {k: [round(float(x), 2) for x in v] for k, v in s.items()}
+        out["by_dest"][dest]["possible"] = sum(bool(f.any()) for f in fits.values())
     return out
+
+
+def summary(a):
+    return {"precision": round(float(a[:, 0].mean()), 3), "recall": round(float(a[:, 1].mean()), 3), "f1": round(float(a[:, 2].mean()), 3),
+            **{f"good{int(t * 100)}": int((a[:, 2] >= t).sum()) for t in (.7, .8, .9)}, "n": len(a)}
 
 
 if __name__ == "__main__":
     o = run(); (ROOT / "data/wishes_result.json").write_text(json.dumps(o, ensure_ascii=False, indent=1))
-    for k, v in o["rows"].items(): print(f"{k:28}", v)
+    for dest, r in o["by_dest"].items():
+        print(dest, r.get("possible", ""))
+        for k, v in r.items():
+            if k != "possible": print(f"  {k:26}", v)
     print({k: v for k, v in o.items() if k.startswith("egal")})

@@ -1,6 +1,6 @@
 # Nutzbare Urlaubstage
 
-Eine Woche Antalya hat acht Reisetage. Nach den Flügen vom Sommer 2026 sind davon im Mittel 6,5 nutzbar, weil Ankunft und Abflug den ersten und den letzten Tag anschneiden. Dieses Projekt macht daraus eine Zahl, die man im Pauschalreisevergleich gegen den Preis halten kann.
+Wer eine Woche Mallorca bucht, kann am selben Tag vom selben Flughafen sehr verschieden fliegen. Zwischen bester und schlechtester Kombination liegen im Median 1,2 Urlaubstage. Dieses Projekt macht daraus eine Zahl, die man im Pauschalreisevergleich gegen den Preis halten kann.
 
 Seite: https://nutzbare-urlaubstage.bot-pulse.workers.dev
 
@@ -21,16 +21,25 @@ Gezählt wird die Zeit im Hotel zwischen 8 und 22 Uhr. Von der Landung bis zum H
 
 ## Befunde
 
-1. Beste und schlechteste Kombination derselben Airline am selben Tag liegen nach Mallorca und Ibiza im Mittel 0,9 Tage auseinander, nach Antalya 0,4. Nach Kos und Rhodos gibt es kaum Auswahl.
-2. Die drei Flugzeit-Abschnitte morgens, mittags und abends erfüllen höchstens 25 von 38 Wünschen mit Zeitbezug. Claude Sonnet erfüllt mit Uhrzeiten am Hotel 35, Claude Haiku 28.
-3. Vier andere Annahmen zu Transfer, Tageszeit und Airline ändern die Mittelwerte um höchstens 0,1 Tage und den Abstand nach Mallorca auf 0,8 bis 1,0 Tage.
+1. Beste und schlechteste Kombination eines Tages vom selben Flughafen liegen nach Mallorca im Median 1,2 Urlaubstage auseinander, nach Antalya 0,6 und nach Ibiza 0,5. Hin- und Rückflug sind dabei immer von derselben Airline. Nach Rhodos, Faro und Kos macht die Wahl an höchstens 35 Prozent der Tage einen halben Tag aus.
+2. Drei Flugzeit-Abschnitte erfüllen für Mallorca bis zu 33 von 38 Zeitwünschen, für Antalya nur 26. Claude Sonnet kommt mit Uhrzeiten am Hotel auf 36 und 33. Ein Regler für die Abflugzeiten käme bestenfalls auf 36 und 35.
+3. Der Grund für Antalya sind Nachtflüge. Nach einem Start zwischen 0 und 3 Uhr bleiben im Median 7,7 Tage, nach einem Start ab 17 Uhr 6,1.
+4. Vier andere Annahmen zu Transfer, Tageszeit und Airline ändern die Mediane um rund 0,1 Tage und den Abstand nach Mallorca auf 1,1 bis 1,3 Tage.
+
+## Was sich beim Bauen geändert hat
+
+- Zuerst habe ich nur Kombinationen derselben Airline verglichen. Kos hatte so 3 Tage mit Auswahl. Kunden vergleichen aber alle Airlines, und dann sind es 279.
+- Zuerst habe ich Mallorca und Antalya im KI-Test zusammen gewertet. Eine Suche hat aber ein Ziel. Getrennt zeigt sich, dass die Abschnitte für Mallorca fast reichen.
+- Rückflüge zwischen 0 und 3 Uhr habe ich erst gezählt wie alle anderen, dann weggelassen. Jetzt entscheidet die Flugnummer. Startet sie sonst meist nach 20 Uhr, gehört der Flug zum Vortag.
 
 ## Grenzen
 
 - Keine Angebotspreise. Ob bessere Flugzeiten schon heute mehr kosten, ist offen.
-- Die Daten zeigen geflogene Zeiten, keinen Flugplan. Rückflüge zwischen 0 und 3 Uhr fehlen, weil es meist verspätete Abendflüge vom Vortag sind. Diese Regel kam erst nach dem ersten Durchlauf dazu. Ohne sie kamen die Abschnitte auf 21 statt 25 Treffer und das große Modell auf 36 statt 35.
-- Im August 2024 enthielten die Daten auf den verglichenen Strecken nach Mallorca und Antalya 51 bis 73 Prozent der offiziell gezählten Abflüge.
-- Die Wünsche hat ein Sprachmodell geschrieben. Die Regeln, was ein Wunsch in Stunden bedeutet, wurden vor dem Test festgelegt (Commit c12b8ca), aber von derselben Seite, die auch die Uhrzeitfelder entworfen hat. Jedes Modell hat alle 40 Wünsche einmal übersetzt.
+- Die Daten zeigen geflogene Zeiten, keinen Flugplan.
+- Im August 2024 enthielten die Daten auf 18 verglichenen Strecken 51 bis 96 Prozent der offiziell gezählten Abflüge.
+- Wünsche und Regeln hat Claude geschrieben. Die Regeln standen vor dem Test fest (Commit c12b8ca), kommen aber von derselben Seite wie die Uhrzeitfelder. Jedes Modell hat alle 40 Wünsche einmal übersetzt.
+- Als getroffen gilt ein Wunsch ab einem F1-Wert von 0,8. Bei 0,7 steht es für Antalya 34 zu 38, bei 0,9 steht es 6 zu 30.
+- Die Suchmaske nennt nur, wann ein Abschnitt beginnt. Abends ist hier bis 3 Uhr gerechnet, das ist für die Abschnitte die günstigere Lesart.
 - Die Zahl sagt nichts über Schlaf. Die Liste zeigt kurze Nächte deshalb gesondert an.
 
 ## Selbst ausführen
