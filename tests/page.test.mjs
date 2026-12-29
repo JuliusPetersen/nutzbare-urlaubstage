@@ -99,7 +99,7 @@ test("messy input", () => {
 test("helpers", () => {
   assert.equal(slotOf(179), "abends"); assert.equal(slotOf(180), "morgens"); assert.equal(slotOf(720), "mittags"); assert.equal(slotOf(1020), "abends");
   assert.equal(clock(1530), "1:30"); assert.equal(clock(-30), "23:30");
-  assert.equal(shortNight(150, usable(400, 1200, 7)), true); assert.equal(shortNight(9, usable(250, 780, 7)), true); assert.equal(shortNight(600, usable(720, 1200, 7)), false);
+  assert.equal(shortNight(150, usable(400, 1200, 7)), true); assert.equal(shortNight(9, usable(250, 780, 7)), true); assert.equal(shortNight(null, usable(45, 1200, 7)), true); assert.equal(shortNight(null, usable(600, 1200, 7)), false); assert.equal(shortNight(600, usable(720, 1200, 7)), false);
 });
 test("public files stay clean", () => {
   for (const f of readdirSync(new URL("public/", root)).filter((x) => /\.(html|js|css)$/.test(x))) {

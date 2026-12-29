@@ -6,9 +6,9 @@ DAY_FROM, DAY_TO = 8.0, 22.0      # hours that count as holiday
 TO_HOTEL, FROM_HOTEL = 2.0, 3.5   # landing to room, room to take-off
 
 
-# Which day does a flight between 0 and 3 h belong to? A return counts as the evening before: most of their callsigns also leave before
-# midnight, and otherwise the same flight shows up twice on one day. Outbound night flights to Antalya are regular, so there the callsign
-# decides: the day before if it leaves after 20 h more often than between 0 and 3 h.
+# Which day does a flight between 0 and 3 h belong to? A return counts as the evening before. That is an assumption: three in four from
+# Antalya leave by 0:30, and otherwise the same flight shows up twice on one day. By callsign alone the Antalya gap would be 0.64, not 0.48.
+# Outbound night flights to Antalya are regular, so there the callsign decides: the day before if it leaves after 20 h more often than at 0 to 3 h.
 FLIGHTS = f"""(select *, cast(dep_local as date) - (case when hour(dep_local) < 3 and (leg = 'back' or eve > ngt) then 1 else 0 end) as day from
     (select *, count(*) filter (hour(dep_local) >= 20) over w eve, count(*) filter (hour(dep_local) < 3) over w ngt
      from '{CACHE}/flights.parquet' window w as (partition by leg, flt, de, dest)))"""

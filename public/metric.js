@@ -29,7 +29,7 @@ export function compare(a, b, nights) {
 }
 
 // The number says nothing about sleep, so short nights are flagged next to it.
-export const shortNight = (dep, u) => (dep !== null && dep % 1440 < 360) || u.inHotel >= 1440 || u.outHotel < 360;
+export const shortNight = (dep, u) => (dep !== null && dep % 1440 < 360) || u.inHotel >= 1440 || u.inHotel < 540 || u.outHotel < 360;
 
 // CHECK24's slots start at 3, 12 and 17 h; the last one is read as running until 3 h.
 export const slotOf = (m) => { const h = Math.floor((((m % 1440) + 1440) % 1440) / 60); return h >= 3 && h < 12 ? "morgens" : h >= 12 && h < 17 ? "mittags" : "abends"; };

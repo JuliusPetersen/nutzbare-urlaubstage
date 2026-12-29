@@ -30,7 +30,7 @@ Gezählt wird die Zeit im Hotel zwischen 8 und 22 Uhr. Von der Landung bis zum H
 
 - Zuerst habe ich nur Kombinationen derselben Airline verglichen. Kos hatte so 3 Tage mit Auswahl. Kunden vergleichen aber alle Airlines, und dann sind es 278.
 - Zuerst habe ich Mallorca und Antalya im KI-Test zusammen gewertet. Eine Suche hat aber ein Ziel. Getrennt zeigt sich, dass die Abschnitte für Mallorca fast reichen.
-- Rückflüge zwischen 0 und 3 Uhr habe ich erst gezählt wie alle anderen, dann weggelassen. Jetzt zählen sie zum Vortag, weil es meist die späten Flüge vom Abend davor sind. Bei Hinflügen zwischen 0 und 3 Uhr entscheidet das Rufzeichen, denn nach Antalya sind sie regulär.
+- Rückflüge zwischen 0 und 3 Uhr habe ich erst gezählt wie alle anderen, dann weggelassen. Jetzt zählen sie zum Vortag. Aus Antalya starten drei von vier davon bis 0:30 Uhr. Das ist eine Annahme. Entscheidet stattdessen das Rufzeichen, liegt der Abstand für Antalya bei 0,6 statt 0,5 Tagen und der Anteil mit mindestens einem halben Tag bei 59 statt 48 Prozent. Bei Hinflügen zwischen 0 und 3 Uhr entscheidet das Rufzeichen, denn nach Antalya sind sie regulär.
 
 ## Grenzen
 
