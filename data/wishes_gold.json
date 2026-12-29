@@ -1,0 +1,17 @@
+{
+ "note": "What each wish means in hours, written by hand before any model saw the wishes. od: take-off in Germany, hi: at the hotel, ho: leaving the hotel, rd: take-off for home, ra: landing in Germany, ud: usable days. Hours count from midnight of the travel day, so 25 is 1 a.m. the next day.",
+ "rules": {
+  "1": {"od": [8, 12]}, "2": {"ho": [13, null]}, "3": {"od": [12, null]}, "4": {"od": [10, null]}, "5": {},
+  "6": {"hi": [null, 13]}, "7": {"rd": [17, null]}, "8": {"hi": [null, 18]}, "9": {"ud": [7, null]},
+  "10": {"od": [7, null], "hi": [null, 24], "rd": [7, null], "ra": [null, 23]},
+  "11": {"od": [18, null]}, "12": {"ra": [null, 22]}, "13": {"hi": [null, 20]}, "14": {"hi": [null, 21.5], "ra": [null, 21.5]},
+  "15": {"od": [8, null], "ho": [6, null]}, "16": {"ho": [10, null]}, "17": {"hi": [null, 23], "ho": [7, null]},
+  "18": {"hi": [null, 16]}, "19": {"ra": [null, 20.5]}, "20": {"hi": [14, null]}, "21": {"hi": [null, 20]},
+  "22": {"ud": [7, null]}, "23": {"od": [null, 9]}, "24": {"rd": [17, null]}, "25": {"ho": [13, null]},
+  "26": {"od": [22, null]}, "27": {"hi": [null, 19.5]}, "28": {"od": [10.5, null], "ra": [null, 21]},
+  "29": {"od": [12, null], "ho": [10, null]}, "30": {}, "31": {"od": [17, null]}, "32": {"ra": [null, 19.5]},
+  "33": {"od": [7, null], "hi": [null, 23], "ho": [7, null]}, "34": {"od": [8, null]}, "35": {"od": [18, null]},
+  "36": {"od": [8, null], "hi": [null, 22], "rd": [9, null], "ra": [null, 21]}, "37": {"ho": [null, 17]},
+  "38": {"hi": [null, 21]}, "39": {"ho": [7, null]}, "40": {"hi": [null, 14]}
+ }
+}
